@@ -21,10 +21,11 @@ const external = !href.startsWith("/") || href.endsWith(".pdf")
         position: relative;
         display: inline-flex;
         align-items: center;
-        gap: 16px;
+        gap: 12px;
         color: var(--accent);
-        font: 400 14px/1 "Google Sans Flex", Arial, sans-serif;
-        letter-spacing: -0.02em;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1;
         white-space: nowrap;
     }
 
@@ -32,8 +33,8 @@ const external = !href.startsWith("/") || href.endsWith(".pdf")
     a::after {
         content: "";
         position: absolute;
-        bottom: -5px;
-        height: 1px;
+        bottom: -7px;
+        height: 1.5px;
         background: currentColor;
         transition: width 0.4s var(--out);
     }
@@ -44,7 +45,7 @@ const external = !href.startsWith("/") || href.endsWith(".pdf")
     .label,
     .arrow { transition: transform 0.4s var(--out), opacity 0.4s var(--out); }
 
-    .arrow :global(svg) { width: 20px; height: 15px; }
+    .arrow :global(svg) { width: 16px; height: 13px; }
 
     .before {
         position: absolute;
