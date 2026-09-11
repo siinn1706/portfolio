@@ -114,7 +114,8 @@ em {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 56px;
+    --section-gap: 56px;
+    gap: var(--section-gap);
     padding: 128px 40px 96px;
     overflow: clip;
 }
@@ -132,7 +133,7 @@ em {
 
 @media (max-width: 1199.98px) {
     .section {
-        gap: 28px;
+        --section-gap: 28px;
         padding: 64px 20px 48px;
     }
 

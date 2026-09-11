@@ -38,7 +38,7 @@ const reveals = [
 
 <style>
     .section {
-        gap: 64px;
+        --section-gap: 64px;
         padding-bottom: 128px;
     }
 
@@ -48,12 +48,18 @@ const reveals = [
         letter-spacing: -0.025em;
     }
 
-    .ladder { max-width: none; }
+    /* Letters fly in from the edge of the window, not from the edge of the column. */
+    .section > .ladder {
+        width: 100vw;
+        max-width: none;
+    }
 
     @media (max-width: 1199.98px) {
         .section {
-            gap: 64px;
+            --section-gap: 64px;
             padding: 64px 20px;
         }
+
+        h2 { font-size: 40px; }
     }
 </style>
