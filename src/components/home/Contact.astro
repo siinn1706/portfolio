@@ -169,24 +169,28 @@ const endpoint = accessKey ? "https://api.web3forms.com/submit" : undefined
     }
 
     button {
-        padding: 10px 0;
-        color: var(--accent);
+        min-height: 52px;
+        padding: 0 28px;
+        border: 1px solid var(--ink);
+        border-radius: 999px;
+        background: var(--ink);
+        color: var(--paper);
         font-size: 14px;
         font-weight: 700;
         line-height: 20px;
         letter-spacing: 0.16em;
         text-transform: uppercase;
-        transition: color 0.15s var(--in-out), opacity 0.15s var(--in-out);
+        transition: background 0.2s var(--in-out), border-color 0.2s var(--in-out), opacity 0.15s var(--in-out);
     }
 
-    button:hover { color: var(--ink); }
+    button:hover { border-color: var(--accent); background: var(--accent); }
 
     button[data-state="sending"] {
         opacity: 0.6;
         pointer-events: none;
     }
 
-    button[data-state="sent"] { color: var(--focus); }
+    button[data-state="sent"] { border-color: var(--focus); background: var(--focus); }
 
     [role="status"] {
         font-size: 16px;
