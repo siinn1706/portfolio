@@ -67,25 +67,32 @@ float map(vec3 p) {
 }`,
     },
     armillary: {
-        pitch: 0.34,
-        sway: 0.25,
+        pitch: 0.46,
+        yaw: 0.35,
+        sway: 0.22,
         body: `${ORBIT}
 float map(vec3 p) {
-    p.xy *= rot(0.41);
-    float d = length(p) - 0.34;
-    d = min(d, capsule(p, vec3(0.0, -1.26, 0.0), vec3(0.0, 1.26, 0.0), 0.02));
-    d = min(d, length(vec3(p.x, abs(p.y) - 1.24, p.z)) - 0.055);
-    vec3 a = p;
-    a.xz *= rot(time * 0.12);
-    d = min(d, band(a.xzy, 1.1, 0.055));
-    d = min(d, band(a.zxy, 1.04, 0.04));
-    d = min(d, band(p, 0.97, 0.075));
-    vec3 e = p;
-    e.xy *= rot(0.62);
-    d = min(d, band(e, 0.86, 0.055));
-    // A small moon travels along the tilted band.
+    p.y -= 0.12;
+    vec3 q = p;
+    q.xy *= rot(0.41);
+    float d = length(q) - 0.3;
+    d = min(d, capsule(q, vec3(0.0, -1.12, 0.0), vec3(0.0, 1.12, 0.0), 0.018));
+    d = min(d, length(vec3(q.x, abs(q.y) - 1.12, q.z)) - 0.05);
+    // Two meridians, the equator, the tropics and the tilted path of the sun.
+    vec3 a = q;
+    a.xz *= rot(0.5 + 0.25 * sin(time * 0.2));
+    d = min(d, band(a.xzy, 1.02, 0.035));
+    d = min(d, band(a.zxy, 1.02, 0.035));
+    d = min(d, band(q, 0.95, 0.04));
+    d = min(d, band(vec3(q.x, abs(q.y) - 0.42, q.z), 0.86, 0.022));
+    vec3 e = q;
+    e.yz *= rot(0.42);
+    d = min(d, band(e, 1.1, 0.07));
     float o = time * 0.35;
-    return min(d, length(e - 0.6 * vec3(cos(o), 0.0, sin(o))) - 0.08);
+    d = min(d, length(q - 0.6 * vec3(cos(o), 0.0, sin(o))) - 0.075);
+    // Turned foot.
+    d = min(d, cylinder(p + vec3(0.0, 1.2, 0.0), 0.07, 0.14, 0.02));
+    return min(d, cylinder(p + vec3(0.0, 1.34, 0.0), 0.36, 0.045, 0.03));
 }`,
         step: 0.8,
     },
@@ -265,7 +272,7 @@ float map(vec3 p) {
         sway: 0.5,
         body: `
 float map(vec3 p) {
-    p = (p + vec3(0.0, 0.14, 0.0)) / 1.14;
+    p = (p + vec3(0.0, 0.12, 0.0)) / 1.02;
     float d = box(p, vec3(0.26, 0.34, 0.26), 0.03);
     d = min(d, box(vec3(p.x, abs(p.y) - 0.2, p.z), vec3(0.28, 0.02, 0.28), 0.01));
     d = min(d, capsule(p, vec3(-0.5, 0.0, 0.0), vec3(0.5, 0.0, 0.0), 0.03));
@@ -282,7 +289,7 @@ float map(vec3 p) {
     d = min(d, capsule(p, vec3(0.0, 0.3, 0.0), vec3(0.0, 0.84, 0.0), 0.022));
     float bowl = abs(length(s - vec3(0.0, 0.42, 0.0)) - 0.45) - 0.014;
     d = min(d, max(bowl, s.y - 0.16));
-    return min(d, length(s - vec3(0.0, 0.34, 0.0)) - 0.045) * 1.14;
+    return min(d, length(s - vec3(0.0, 0.34, 0.0)) - 0.045) * 1.02;
 }`,
         step: 0.75,
     },
@@ -337,8 +344,8 @@ float map(vec3 p) {
     },
     record: {
         pitch: 0.14,
-        yaw: 0.5,
-        sway: 0.45,
+        yaw: 0.3,
+        sway: 0.3,
         light: [-0.62, 0.55, 0.42],
         lines: "abs(p.z) > 0.03 && length(p.xy) > 0.4 && length(p.xy) < 1.12 ? vec2(length(p.xy) * 1.25, atan(p.y, p.x)) : vec2(dot(p, vec3(0.26, 0.93, 0.27)), dot(p, vec3(0.78, -0.42, 0.46)))",
         body: `
@@ -405,6 +412,64 @@ float map(vec3 p) {
     return min(min(disk, arc), core);
 }`,
         step: 0.7,
+    },
+    dish: {
+        pitch: 0.16,
+        yaw: 0.35,
+        sway: 0.3,
+        body: `
+float map(vec3 p) {
+    vec3 q = p - vec3(0.0, 0.02, 0.0);
+    q.yz *= rot(-0.62);
+    q.xy *= rot(-0.5 + 0.06 * sin(time * 0.4));
+    // A shallow bowl with a receiver held over its middle by three struts.
+    float bowl = max(abs(length(q - vec3(0.0, 1.06, 0.0)) - 1.05) - 0.022, q.y - 0.42);
+    float r = length(q.xz);
+    float d = min(bowl, length(vec2(r - 0.84, q.y - 0.42)) - 0.035);
+    float a = atan(q.x, q.z);
+    a = mod(a + 1.0472, 2.0944) - 1.0472;
+    vec3 s = vec3(sin(a) * r, q.y, cos(a) * r);
+    d = min(d, capsule(s, vec3(0.0, 0.3, 0.7), vec3(0.0, 0.98, 0.04), 0.018));
+    d = min(d, cylinder(q - vec3(0.0, 0.98, 0.0), 0.085, 0.09, 0.02));
+    d = min(d, cylinder(q + vec3(0.0, 0.1, 0.0), 0.2, 0.12, 0.03));
+    // Tapered tower on a round footing.
+    float w = length(p.xz);
+    d = min(d, max(w - 0.13 - 0.16 * (-p.y - 0.1), max(p.y + 0.1, -p.y - 1.06)) * 0.95);
+    d = min(d, cylinder(p + vec3(0.0, 1.1, 0.0), 0.5, 0.06, 0.02));
+    return min(d, length(vec2(w - 0.2, p.y + 0.56)) - 0.03);
+}`,
+        step: 0.8,
+    },
+    orrery: {
+        pitch: 0.36,
+        yaw: 0.2,
+        sway: 0.2,
+        body: `
+float arm(vec3 p, float a, float y, float r, float top, float size) {
+    p.xz *= rot(a);
+    float d = capsule(p, vec3(0.0, y, 0.0), vec3(r, y, 0.0), 0.022);
+    d = min(d, capsule(p, vec3(r, y, 0.0), vec3(r, top, 0.0), 0.022));
+    return min(d, length(p - vec3(r, top, 0.0)) - size);
+}
+float map(vec3 p) {
+    float d = length(p - vec3(0.0, 0.42, 0.0)) - 0.32;
+    d = min(d, cylinder(p + vec3(0.0, 0.4, 0.0), 0.045, 0.62, 0.01));
+    d = min(d, cylinder(p + vec3(0.0, 0.14, 0.0), 0.11, 0.045, 0.01));
+    d = min(d, cylinder(p + vec3(0.0, 0.34, 0.0), 0.15, 0.045, 0.01));
+    d = min(d, cylinder(p + vec3(0.0, 0.54, 0.0), 0.19, 0.045, 0.01));
+    d = min(d, arm(p, time * 0.5, -0.14, 0.56, 0.3, 0.1));
+    d = min(d, arm(p, 2.2 + time * 0.32, -0.34, 0.84, 0.16, 0.15));
+    float a = 4.1 + time * 0.2;
+    d = min(d, arm(p, a, -0.54, 1.12, 0.02, 0.12));
+    vec3 o = p;
+    o.xz *= rot(a);
+    o -= vec3(1.12, 0.02, 0.0);
+    o.xy *= rot(0.4);
+    d = min(d, max(abs(length(o.xz) - 0.2) - 0.035, abs(o.y) - 0.008));
+    d = min(d, cylinder(p + vec3(0.0, 0.98, 0.0), 0.34, 0.05, 0.03));
+    return min(d, cylinder(p + vec3(0.0, 1.08, 0.0), 0.48, 0.05, 0.03));
+}`,
+        step: 0.8,
     },
 } satisfies Record<string, ShapeSource>
 
