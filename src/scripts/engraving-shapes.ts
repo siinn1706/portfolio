@@ -471,6 +471,95 @@ float map(vec3 p) {
 }`,
         step: 0.8,
     },
+    books: {
+        pitch: 0.36,
+        yaw: -0.55,
+        sway: 0.3,
+        body: `
+float book(vec3 p, vec3 b) {
+    float cover = max(box(p, b, 0.02), -box(p - vec3(0.1, 0.0, 0.0), vec3(b.x, b.y - 0.045, b.z + 0.2), 0.0));
+    float pages = box(p - vec3(-0.01, 0.0, 0.0), b - vec3(0.06, 0.04, 0.06), 0.0);
+    return min(cover, pages);
+}
+float map(vec3 p) {
+    vec3 a = p + vec3(0.0, 0.86, 0.0);
+    a.xz *= rot(0.1);
+    vec3 b = p + vec3(0.04, 0.5, 0.0);
+    b.xz *= rot(-0.28);
+    vec3 c = p + vec3(-0.02, 0.17, 0.0);
+    c.xz *= rot(0.34);
+    float d = min(book(a, vec3(0.9, 0.19, 0.64)), min(book(b, vec3(0.8, 0.165, 0.58)), book(c, vec3(0.7, 0.155, 0.5))));
+    // A ringed planet floats above the top cover.
+    vec3 m = p - vec3(0.0, 0.58 + 0.04 * sin(time * 0.9), 0.0);
+    m.xy *= rot(0.38);
+    return min(d, min(length(m) - 0.34, max(abs(length(m.xz) - 0.54) - 0.075, abs(m.y) - 0.01)));
+}`,
+        step: 0.85,
+    },
+    rover: {
+        pitch: 0.3,
+        yaw: -0.6,
+        sway: 0.35,
+        body: `
+float map(vec3 p) {
+    p.y += 0.1;
+    float d = box(p - vec3(0.0, -0.18, 0.0), vec3(0.64, 0.15, 0.36), 0.04);
+    d = min(d, box(p - vec3(-0.1, 0.03, 0.0), vec3(0.78, 0.025, 0.5), 0.01));
+    vec3 w = vec3(p.x - 0.68 * clamp(floor(p.x / 0.68 + 0.5), -1.0, 1.0), p.y + 0.66, abs(p.z) - 0.56);
+    float r = length(w.xy);
+    float a = atan(w.y, w.x) - time * 0.5;
+    float tread = 0.02 * smoothstep(0.1, 0.5, cos(a * 14.0));
+    float wheel = extrude(r - 0.27 - tread, w.z, 0.11, 0.02);
+    d = min(d, max(wheel, -extrude(r - 0.17, w.z - 0.11, 0.05, 0.0)));
+    d = min(d, extrude(r - 0.06, w.z, 0.13, 0.01));
+    vec3 q = vec3(p.x, p.y, abs(p.z) - 0.42);
+    d = min(d, capsule(q, vec3(-0.68, -0.62, 0.0), vec3(-0.3, -0.24, 0.0), 0.035));
+    d = min(d, capsule(q, vec3(-0.3, -0.24, 0.0), vec3(0.68, -0.6, 0.0), 0.035));
+    d = min(d, capsule(q, vec3(0.0, -0.62, 0.0), vec3(-0.08, -0.32, 0.0), 0.035));
+    // Mast with a camera that looks around, and a small dish at the back.
+    d = min(d, capsule(p, vec3(0.46, 0.0, 0.1), vec3(0.46, 0.72, 0.1), 0.04));
+    vec3 h = p - vec3(0.46, 0.8, 0.1);
+    h.xz *= rot(0.7 * sin(time * 0.6));
+    d = min(d, box(h, vec3(0.13, 0.11, 0.24), 0.03));
+    d = min(d, cylinder((h - vec3(0.14, 0.0, 0.12)).yxz, 0.065, 0.05, 0.01));
+    d = min(d, cylinder((h - vec3(0.14, 0.0, -0.12)).yxz, 0.065, 0.05, 0.01));
+    vec3 s = p - vec3(-0.5, 0.3, -0.15);
+    d = min(d, capsule(s, vec3(0.0, -0.28, 0.0), vec3(0.0), 0.03));
+    s.xy *= rot(-0.5);
+    return min(d, max(abs(length(s - vec3(0.0, 0.34, 0.0)) - 0.34) - 0.015, s.y - 0.14));
+}`,
+        step: 0.75,
+    },
+    compass: {
+        pitch: 0.24,
+        yaw: 0.1,
+        sway: 0.3,
+        light: [-0.35, 0.45, 0.9],
+        body: `
+float spike(vec2 p, float a, float b) { return (abs(p.x) / a + abs(p.y) / b - 1.0) * min(a, b) * 0.95; }
+float map(vec3 p) {
+    p.y += 0.12;
+    float r = length(p.xy);
+    float d = extrude(r - 1.0, p.z, 0.16, 0.04);
+    d = max(d, -extrude(r - 0.84, p.z - 0.2, 0.16, 0.0));
+    // Marks around the dial.
+    float a = atan(p.y, p.x);
+    a = (mod(a + 0.1309, 0.2618) - 0.1309) * r;
+    d = min(d, max(max(abs(a) - 0.016, abs(r - 0.74) - 0.06), abs(p.z - 0.05) - 0.03));
+    vec2 q = p.xy;
+    float rose = min(spike(q, 0.11, 0.6), spike(q, 0.6, 0.11));
+    q *= rot(0.7854);
+    rose = min(rose, min(spike(q, 0.09, 0.36), spike(q, 0.36, 0.09)));
+    d = min(d, extrude(rose, p.z - 0.06, 0.03, 0.0));
+    vec2 n = p.xy * rot(0.7 + 0.35 * sin(time * 0.8) * sin(time * 0.23));
+    d = min(d, extrude(spike(n, 0.1, 0.72), p.z - 0.17, 0.018, 0.0));
+    d = min(d, length(p - vec3(0.0, 0.0, 0.17)) - 0.07);
+    // Crown and loop.
+    d = min(d, cylinder(p - vec3(0.0, 1.06, 0.0), 0.09, 0.08, 0.02));
+    return min(d, length(vec2(length(p.xy - vec2(0.0, 1.27)) - 0.14, p.z)) - 0.035);
+}`,
+        step: 0.75,
+    },
 } satisfies Record<string, ShapeSource>
 
 export type Shape = keyof typeof shapes
