@@ -560,6 +560,104 @@ float map(vec3 p) {
 }`,
         step: 0.75,
     },
+    key: {
+        pitch: 0.2,
+        yaw: 0.45,
+        roll: 0.62,
+        sway: 0.5,
+        body: `
+float map(vec3 p) {
+    vec2 b = p.xy - vec2(0.0, 0.74);
+    float r = length(b);
+    float d = length(vec2(r - 0.4, p.z)) - 0.075;
+    // A small star is set into the bow.
+    float a = atan(b.x, b.y);
+    a = mod(a + 0.7854, 1.5708) - 0.7854;
+    vec2 s = vec2(abs(sin(a)), cos(a)) * r;
+    d = min(d, extrude((s.x / 0.1 + s.y / 0.36 - 1.0) * 0.09, p.z, 0.04, 0.0));
+    d = min(d, cylinder(p + vec3(0.0, 0.42, 0.0), 0.085, 0.76, 0.03));
+    d = min(d, cylinder(p - vec3(0.0, 0.26, 0.0), 0.15, 0.05, 0.03));
+    d = min(d, cylinder(p - vec3(0.0, 0.12, 0.0), 0.12, 0.035, 0.02));
+    d = min(d, length(p + vec3(0.0, 1.2, 0.0)) - 0.11);
+    // Teeth.
+    float bit = box(p - vec3(0.27, -0.86, 0.0), vec3(0.22, 0.24, 0.05), 0.01);
+    bit = max(bit, -box(p - vec3(0.4, -0.86, 0.0), vec3(0.14, 0.05, 0.2), 0.0));
+    return min(d, max(bit, -box(p - vec3(0.24, -1.06, 0.0), vec3(0.045, 0.1, 0.2), 0.0)));
+}`,
+        step: 0.75,
+    },
+    container: {
+        pitch: 0.4,
+        yaw: -0.65,
+        sway: 0.3,
+        body: `
+float unit(vec3 p, vec3 b) {
+    vec3 q = abs(p);
+    // Corrugated walls inside a plain frame.
+    float wave = 0.022 * smoothstep(-0.4, 0.4, cos(p.x * 21.0));
+    float core = box(p, b - vec3(0.03, 0.03, 0.03 + wave), 0.0);
+    float shell = box(p, b, 0.015);
+    vec3 e = q - b + 0.06;
+    float frame = max(shell, -max(max(min(e.x, e.y), min(e.y, e.z)), min(e.x, e.z)));
+    // Doors at one end, closed by four upright rods.
+    float rods = max(length(vec2(p.x - b.x, abs(abs(p.z) - 0.2) - 0.09)) - 0.02, q.y - b.y + 0.05);
+    float seam = max(abs(p.z) - 0.012, max(abs(p.x - b.x) - 0.06, q.y - b.y));
+    return min(max(core, -seam), min(frame, rods));
+}
+float map(vec3 p) {
+    vec3 a = p + vec3(0.0, 0.5, 0.0);
+    vec3 b = p - vec3(-0.06, 0.2 + 0.03 * sin(time * 0.8), 0.0);
+    b.xz *= rot(0.3 + 0.05 * sin(time * 0.5));
+    return min(unit(a, vec3(0.98, 0.33, 0.42)), unit(b, vec3(0.86, 0.3, 0.38)));
+}`,
+        step: 0.75,
+    },
+    tower: {
+        pitch: 0.3,
+        yaw: 0.3,
+        sway: 0.5,
+        body: `
+float map(vec3 p) {
+    float r = length(p.xz);
+    float d = max(r - 0.48 - 0.07 * smoothstep(-0.2, -1.0, p.y), abs(p.y + 0.2) - 0.82) * 0.95;
+    d = min(d, cylinder(p - vec3(0.0, 0.58, 0.0), 0.62, 0.08, 0.02));
+    // Battlements.
+    float a = atan(p.x, p.z);
+    a = (mod(a + 0.3927, 0.7854) - 0.3927) * r;
+    float wall = max(abs(r - 0.56) - 0.06, abs(p.y - 0.78) - 0.16);
+    d = min(d, max(wall, -max(0.1 - abs(a), 0.7 - p.y)));
+    d = min(d, length(vec2(r - 0.5, p.y - 0.06)) - 0.03);
+    // Gate and two slits.
+    vec3 g = p - vec3(0.0, -0.74, 0.5);
+    float gate = max(g.y > 0.0 ? length(g.xy) - 0.2 : abs(g.x) - 0.2, abs(g.z) - 0.2);
+    d = max(d, -gate);
+    vec3 s = vec3(abs(p.x) - 0.2, p.y - 0.28, p.z - 0.44);
+    d = max(d, -box(s, vec3(0.035, 0.12, 0.14), 0.0));
+    d = min(d, cylinder(p + vec3(0.0, 1.06, 0.0), 0.82, 0.05, 0.03));
+    d = min(d, capsule(p, vec3(0.0, 0.6, 0.0), vec3(0.0, 1.3, 0.0), 0.02));
+    vec3 f = p - vec3(0.2, 1.16, 0.03 * sin(p.x * 14.0 - time * 3.0));
+    return min(d, max(box(f, vec3(0.2, 0.11, 0.012), 0.0), abs(f.y) * 0.9 - 0.11 + 0.25 * (f.x + 0.2)));
+}`,
+        step: 0.7,
+    },
+    shield: {
+        pitch: 0.14,
+        yaw: 0.45,
+        sway: 0.5,
+        body: `
+float map(vec3 p) {
+    p.y -= 0.02;
+    vec2 q = vec2(abs(p.x), p.y * 0.9);
+    float d2 = max(length(q - vec2(-0.72, 0.42)) - 1.6, q.y - 0.84 - 0.1 * cos(q.x * 3.4)) * 0.95;
+    // The face bulges towards the viewer.
+    float z = p.z - 0.2 * (1.0 - dot(q, q) * 0.6);
+    float d = extrude(d2, z, 0.06, 0.02);
+    d = min(d, extrude(abs(d2 + 0.05) - 0.05, z, 0.11, 0.02));
+    float mark = min(segment(p.xy, vec2(-0.34, 0.06), vec2(-0.08, -0.22)), segment(p.xy, vec2(-0.08, -0.22), vec2(0.38, 0.36)));
+    return min(d, extrude(mark - 0.075, z - 0.06, 0.07, 0.015));
+}`,
+        step: 0.65,
+    },
 } satisfies Record<string, ShapeSource>
 
 export type Shape = keyof typeof shapes
