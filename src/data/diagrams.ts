@@ -1,8 +1,8 @@
-import type icons from "./icons.json"
+import type { Shape } from "../scripts/engraving-shapes"
 import { to } from "../lib/paths"
 
 export interface Step {
-    icon: keyof typeof icons
+    shape: Shape
     label: string
     detail: string
 }
@@ -13,10 +13,10 @@ export const research: { title: string; summary: string; steps: Step[]; footnote
         summary:
             "An AIOps pipeline ingesting microservice metrics, logs, and traces to rank suspicious services, retrieve historical incidents and runbooks with hybrid RAG, and propose root-cause explanations and fixes with open-weight LLMs.",
         steps: [
-            { icon: "pulse", label: "Telemetry", detail: "Metrics · Logs · Traces" },
-            { icon: "network", label: "Service Ranker", detail: "Candidate scoring" },
-            { icon: "database", label: "Hybrid RAG", detail: "BM25 + Embeddings" },
-            { icon: "brain", label: "Open-Weight LLM", detail: "Fault · Why · Fix" },
+            { shape: "dish", label: "Telemetry", detail: "Metrics · Logs · Traces" },
+            { shape: "orrery", label: "Service Ranker", detail: "Candidate scoring" },
+            { shape: "books", label: "Hybrid RAG", detail: "BM25 + Embeddings" },
+            { shape: "mind", label: "Open-Weight LLM", detail: "Fault · Why · Fix" },
         ],
         footnote: "Docker API · Kubernetes + chaos injection · DVC · MLflow · GitHub Actions",
         href: to("/work/kubernetes-rca"),
@@ -26,10 +26,10 @@ export const research: { title: string; summary: string; steps: Step[]; footnote
         summary:
             "Multi-agent security testing architecture (reconnaissance, planning, execution) running local open-weight LLMs through Ollama against vulnerable targets in Docker across a VMware lab and a remote GPU server managed over SSH and Tailscale.",
         steps: [
-            { icon: "globe", label: "Recon Agent", detail: "Target enumeration" },
-            { icon: "brain", label: "Planning Agent", detail: "Attack-path steps" },
-            { icon: "terminal", label: "Execution Agent", detail: "Tool verification" },
-            { icon: "cube", label: "Docker Targets", detail: "VMware & GPU lab" },
+            { shape: "rover", label: "Recon Agent", detail: "Target enumeration" },
+            { shape: "compass", label: "Planning Agent", detail: "Attack-path steps" },
+            { shape: "key", label: "Execution Agent", detail: "Tool verification" },
+            { shape: "container", label: "Docker Targets", detail: "VMware & GPU lab" },
         ],
         footnote: "Python · LangChain · Local Ollama LLMs · VMware lab & remote GPU (SSH / Tailscale)",
     },
@@ -45,10 +45,10 @@ export interface Architecture {
 export const architectures: Record<string, Architecture> = {
     "kubernetes-rca": {
         steps: [
-            { icon: "pulse", label: "Telemetry", detail: "Metrics, logs & traces ingested from Kubernetes pods." },
-            { icon: "network", label: "Service Ranker", detail: "Scores candidate faulty microservices along call paths." },
-            { icon: "database", label: "Hybrid RAG", detail: "BM25 lexical + dense vector retrieval over runbooks." },
-            { icon: "brain", label: "Open-Weight LLM", detail: "Dockerized API explains fault, cause & remediation." },
+            { shape: "dish", label: "Telemetry", detail: "Metrics, logs & traces ingested from Kubernetes pods." },
+            { shape: "orrery", label: "Service Ranker", detail: "Scores candidate faulty microservices along call paths." },
+            { shape: "books", label: "Hybrid RAG", detail: "BM25 lexical + dense vector retrieval over runbooks." },
+            { shape: "mind", label: "Open-Weight LLM", detail: "Dockerized API explains fault, cause & remediation." },
         ],
         code: {
             title: "Python · Hybrid RAG & MLflow inference",
@@ -64,10 +64,10 @@ with mlflow.start_run(run_name="hybrid-rag-rca"):
     },
     "aws-cloud-labs": {
         steps: [
-            { icon: "terminal", label: "AWS CLI Scripts", detail: "Repeatable Bash provisioning & teardown of VPC/EC2." },
-            { icon: "shield-check", label: "Bastion Boundary", detail: "Public jump host + scoped Security Groups to private subnets." },
-            { icon: "lock", label: "rsyslog mTLS", detail: "Mutual-TLS encrypted log shipping over TCP 6514." },
-            { icon: "cloud-check", label: "Ubuntu CIS 28/28", detail: "Automated hardening audit & remediation with CSV reports." },
+            { shape: "rocket", label: "AWS CLI Scripts", detail: "Repeatable Bash provisioning & teardown of VPC/EC2." },
+            { shape: "tower", label: "Bastion Boundary", detail: "Public jump host + scoped Security Groups to private subnets." },
+            { shape: "key", label: "rsyslog mTLS", detail: "Mutual-TLS encrypted log shipping over TCP 6514." },
+            { shape: "shield", label: "Ubuntu CIS 28/28", detail: "Automated hardening audit & remediation with CSV reports." },
         ],
         code: {
             title: "Bash · VPC provisioning, mTLS rsyslog & CIS 28/28",

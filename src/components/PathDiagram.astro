@@ -1,6 +1,6 @@
 ---
-/** Numbered steps joined by a wire that carries a packet from one to the next. Stacks along a vertical rule on small screens. */
-import Icon from "./Icon.astro"
+/** Numbered steps, each with its own object, joined by a wire that carries a packet from one to the next. Stacks along a vertical wire on small screens. */
+import Engraving from "./effects/Engraving.astro"
 import type { Step } from "../data/diagrams"
 
 interface Props {
@@ -10,17 +10,16 @@ interface Props {
 const { steps, large = false } = Astro.props
 ---
 
-<ol class:list={{ large }} role="list" style={`--count:${steps.length - 1}`}>
+<ol class:list={{ large }} role="list" style={`--count:${steps.length}`}>
     {
-        steps.map(({ icon, label, detail }, i) => (
-            <li>
-                <p class="index">
-                    {String(i + 1).padStart(2, "0")}
-                    <Icon name={icon} size={large ? 16 : 15} />
-                    {i < steps.length - 1 && <span class="wire" style={`--leg:${i}`} />}
-                </p>
-                <p class="label">{label}</p>
-                <p class="detail">{detail}</p>
+        steps.map(({ shape, label, detail }, i) => (
+            <li style={`--leg:${i}`}>
+                <div class="object"><Engraving shape={shape} spacing={large ? 3.2 : 2.8} /></div>
+                <div class="rail"><span class="node" /></div>
+                <div class="text">
+                    <p class="label">{label}</p>
+                    <p class="detail">{detail}</p>
+                </div>
             </li>
         ))
     }
@@ -28,128 +27,172 @@ const { steps, large = false } = Astro.props
 
 <style>
     ol {
-        --gap: 12px;
-        --connector: 14px;
+        --gap: 16px;
+        --size: 112px;
+        /* Time the packet spends on each leg. Every step shares one cycle and takes its own turn in it. */
+        --leg-time: 1.5s;
+        --cycle: calc(var(--count) * var(--leg-time));
         display: flex;
-        align-items: flex-start;
-        gap: calc(var(--gap) * 2 + var(--connector));
+        gap: var(--gap);
         width: 100%;
         margin: 0;
-        padding: 18px 0;
-        box-shadow: inset 0 1px var(--line), inset 0 -1px var(--line);
+        padding: 4px 0 8px;
         list-style: none;
     }
 
     .large {
-        --gap: 16px;
-        --connector: 24px;
-        padding: 20px 0;
+        --gap: 24px;
+        --size: 152px;
     }
 
     li {
-        position: relative;
         display: flex;
         flex: 1 0 0;
         flex-direction: column;
-        gap: 4px;
+        gap: 10px;
         min-width: 0;
     }
 
-    .large li { gap: 6px; }
+    .object {
+        width: var(--size);
+        max-width: 100%;
+        aspect-ratio: 1;
+        margin-left: -10px;
+        animation: wake var(--cycle) var(--in-out) calc(var(--leg) * var(--leg-time)) infinite;
+    }
 
-    /* Runs from the icon to the next number. */
-    .wire {
+    /* The object answers when the packet reaches its node. */
+    @keyframes wake {
+        0%, 22%, 100% { transform: none; }
+        6% { transform: translateY(-7px) scale(1.05); }
+    }
+
+    .rail {
         position: relative;
-        flex: 1;
+        height: 11px;
+    }
+
+    .rail::before {
+        content: "";
+        position: absolute;
+        top: 5px;
+        right: calc(-1 * var(--gap));
+        left: 11px;
         height: 1px;
-        margin: 0 calc(-1 * (var(--gap) + var(--connector))) 0 6px;
         background: var(--line);
     }
 
-    .wire::after {
+    li:last-child .rail::before { display: none; }
+
+    .node {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 11px;
+        height: 11px;
+        border: 1px solid var(--accent);
+        border-radius: 50%;
+        animation: arrive var(--cycle) var(--out) calc(var(--leg) * var(--leg-time)) infinite;
+    }
+
+    @keyframes arrive {
+        0% { background: var(--accent); box-shadow: 0 0 0 0 rgba(117, 83, 47, 0.3); }
+        14% { background: var(--accent); box-shadow: 0 0 0 9px rgba(117, 83, 47, 0); }
+        25%, 100% { background: transparent; box-shadow: 0 0 0 0 rgba(117, 83, 47, 0); }
+    }
+
+    .rail::after {
         content: "";
         position: absolute;
-        top: -2.5px;
-        left: 0;
+        top: 2.5px;
+        left: 11px;
         width: 6px;
         height: 6px;
         border-radius: 50%;
         background: var(--accent);
-        box-shadow: 0 0 0 3px rgba(117, 83, 47, 0.16);
         opacity: 0;
-        /* Every wire shares one cycle and takes its own turn in it. */
-        animation: packet calc(var(--count) * 1.3s) linear calc(var(--leg) * 1.3s) infinite;
+        animation: packet var(--cycle) linear calc(var(--leg) * var(--leg-time)) infinite;
     }
 
+    li:last-child .rail::after { display: none; }
+
+    /* Percentages suit four steps, where each leg is a quarter of the cycle. */
     @keyframes packet {
-        0% { left: 0; opacity: 0; }
-        4% { opacity: 1; }
-        29% { opacity: 1; }
-        33%, 100% { left: calc(100% - 6px); opacity: 0; }
+        0%, 6% { left: 11px; opacity: 0; }
+        8% { opacity: 1; }
+        24.5% { opacity: 1; }
+        25%, 100% { left: calc(100% + var(--gap) - 4px); opacity: 0; }
     }
 
-    .index {
+    .text {
         display: flex;
-        align-items: center;
-        gap: 6px;
-        color: var(--accent);
-        font-size: 12px;
-        font-weight: 700;
-        letter-spacing: 0.14em;
+        flex-direction: column;
+        gap: 4px;
     }
-
-    .large .index { gap: 8px; letter-spacing: 0.16em; }
 
     .label {
         font-family: var(--title);
-        font-size: 17px;
+        font-size: 18px;
     }
 
-    .large .label { font-size: 20px; }
+    .large .label { font-size: 22px; }
 
     .detail {
         color: var(--muted);
-        font-size: 13px;
+        font-size: 14px;
         line-height: 1.35;
     }
 
-    .large .detail { font-size: 14px; line-height: 1.4; }
+    .large .detail {
+        max-width: 260px;
+        font-size: 15px;
+        line-height: 1.4;
+    }
 
     @media (max-width: 1199.98px) {
-        ol {
+        ol, .large {
+            --gap: 0px;
+            --size: 84px;
             flex-direction: column;
+        }
+
+        li {
+            display: grid;
+            grid-template-columns: 11px var(--size) 1fr;
+            align-items: center;
             gap: 14px;
-            padding: 14px 0 14px 14px;
-            box-shadow: inset 1px 0 var(--line);
         }
 
-        .large {
-            gap: 16px;
-            padding: 16px 0 16px 16px;
+        .object {
+            grid-column: 2;
+            grid-row: 1;
+            margin: 0;
         }
 
-        .wire { display: none; }
-
-        /* The rule on the left is the wire here. */
-        ol { position: relative; }
-
-        ol::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: -2.5px;
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: var(--accent);
-            box-shadow: 0 0 0 3px rgba(117, 83, 47, 0.16);
-            animation: descend 4.5s var(--breathe) infinite;
+        .rail {
+            grid-column: 1;
+            grid-row: 1;
+            align-self: stretch;
+            height: auto;
         }
+
+        .node { top: calc(50% - 5.5px); }
+
+        .rail::before {
+            top: calc(50% + 5.5px);
+            right: auto;
+            left: 5px;
+            width: 1px;
+            height: calc(100% - 11px);
+        }
+
+        .rail::after { left: 2.5px; animation-name: descend; }
 
         @keyframes descend {
-            0% { top: 0; opacity: 0; }
-            10%, 90% { opacity: 1; }
-            100% { top: calc(100% - 6px); opacity: 0; }
+            0%, 6% { top: calc(50% + 5px); opacity: 0; }
+            8% { opacity: 1; }
+            24.5% { opacity: 1; }
+            25%, 100% { top: calc(150% - 9px); opacity: 0; }
         }
     }
 </style>
