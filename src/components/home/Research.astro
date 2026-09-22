@@ -31,15 +31,15 @@ import { research } from "../../data/diagrams"
     .cards {
         display: grid;
         grid-template-columns: repeat(2, minmax(50px, 1fr));
-        align-items: start;
-        gap: 32px;
+        gap: 20px 32px;
     }
 
     article {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 20px;
+        display: grid;
+        /* Shares its rows with the card beside it, so both diagrams sit on one line. */
+        grid-row: span 6;
+        grid-template-rows: subgrid;
+        justify-items: start;
         padding: 36px 32px;
         box-shadow: inset 0 0 0 1px var(--paper-edge);
         border-radius: 12px;
@@ -76,11 +76,10 @@ import { research } from "../../data/diagrams"
     @media (max-width: 1199.98px) {
         .cards {
             grid-template-columns: 1fr;
-            gap: 24px;
+            gap: 16px;
         }
 
         article {
-            gap: 16px;
             padding: 24px 20px;
         }
 
