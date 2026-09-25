@@ -1,0 +1,111 @@
+---
+/** A star chart whose orbits spread from the object in its middle and fade towards the right. The slot sits on the third orbit. */
+import type { Shape } from "../../scripts/engraving-shapes"
+import Engraving from "./Engraving.astro"
+import MiniPlanet from "./MiniPlanet.astro"
+
+interface Props {
+    shape: Shape
+    /** Turns the chart, so that every one has its own sky. */
+    turn?: number
+    /** Puts the object on the right, with the orbits spreading to the left. */
+    flip?: boolean
+}
+const { shape, turn = 0, flip = false } = Astro.props
+const point = (r: number, degrees: number) => [r * Math.cos((degrees * Math.PI) / 180), r * Math.sin((degrees * Math.PI) / 180)].map((v) => v.toFixed(1)).join(" ")
+const spokes = Array.from({ length: 24 }, (_, i) => `M${point(168, i * 15)}L${point(i % 2 ? 520 : 700, i * 15)}`).join("")
+// A few constellations, given as [orbit radius, angle] per star.
+const figures = [
+    [[196, -32], [262, -22], [318, -29], [352, -16]],
+    [[228, 24], [276, 14], [334, 22], [330, 8]],
+]
+---
+
+<div class:list={["chart", { flip }]}>
+    <svg class="sky" viewBox="0 0 660 320" fill="none" stroke="currentColor" aria-hidden="true">
+        <g transform="translate(160 160)">
+            <circle r="128" stroke-width="0.8"></circle>
+            <circle class="ticks" r="139" stroke-width="7" stroke-dasharray="0.9 3.95"></circle>
+            <circle r="150" stroke-width="0.8"></circle>
+            <circle class="slow" r="215" stroke-width="0.8" stroke-dasharray="2 5"></circle>
+            <circle r="290" stroke-width="0.8"></circle>
+            <circle class="slow" r="380" stroke-width="0.8" stroke-dasharray="2 5"></circle>
+            <circle r="470" stroke-width="0.8"></circle>
+            <path d={spokes} stroke-width="0.4"></path>
+            {
+                figures.map((stars, f) => {
+                    const at = stars.map(([r, angle], i) => point(r, angle + ((turn * (i + 2 + f)) % 7) - 3))
+                    return (
+                        <g class="figure">
+                            <path d={`M${at.join("L")}`} stroke-width="0.7" />
+                            {at.map((p, i) => <path class="star" d="M0-12C.7-3 3-.7 12 0 3 .7.7 3 0 12-.7 3-3 .7-12 0-3-.7-.7-3 0-12Z" transform={`translate(${p}) scale(${i % 2 ? 0.34 : 0.55})`} />)}
+                        </g>
+                    )
+                })
+            }
+        </g>
+    </svg>
+    <div class="object"><Engraving shape={shape} /></div>
+    <div class="orbit" style={`--from:${flip ? 188 + turn * 4 : -34 + turn * 11}deg`}><MiniPlanet kind={turn % 2 ? "moon" : "ringed"} size={34} /></div>
+    <slot />
+</div>
+
+<style>
+    .chart {
+        --unit: calc(min(100cqw, 660px) / 660);
+        --centre: 160;
+        position: relative;
+        width: min(100cqw, 660px);
+        aspect-ratio: 660 / 320;
+        color: var(--line);
+    }
+
+    .flip { --centre: 500; }
+    .flip .sky { transform: scaleX(-1); }
+
+    .sky {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        mask: linear-gradient(to right, transparent, #000 5% 50%, transparent 98%), linear-gradient(transparent, #000 12% 88%, transparent);
+        mask-composite: intersect;
+    }
+
+    .ticks { animation: turn 240s linear infinite; }
+    .slow { animation: turn 160s linear infinite reverse; }
+
+    @keyframes turn {
+        to { rotate: 360deg; }
+    }
+
+    .figure { color: var(--accent); opacity: 0.75; }
+
+    .star {
+        fill: currentColor;
+        stroke: none;
+    }
+
+    .object {
+        position: absolute;
+        top: calc(160 * var(--unit));
+        left: calc(var(--centre) * var(--unit));
+        width: calc(272 * var(--unit));
+        aspect-ratio: 1;
+        translate: -50% -50%;
+    }
+
+    /* Swings to and fro along the second orbit, staying upright. */
+    .orbit {
+        position: absolute;
+        top: calc(160 * var(--unit) - 17px);
+        left: calc(var(--centre) * var(--unit) - 17px);
+        color: var(--accent);
+        transform: rotate(var(--from)) translateX(calc(215 * var(--unit))) rotate(calc(-1 * var(--from)));
+        animation: sail 16s var(--breathe) infinite alternate;
+    }
+
+    @keyframes sail {
+        to { transform: rotate(calc(var(--from) + 34deg)) translateX(calc(215 * var(--unit))) rotate(calc(-1 * var(--from) - 34deg)); }
+    }
+</style>

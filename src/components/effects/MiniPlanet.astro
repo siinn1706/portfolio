@@ -1,0 +1,28 @@
+---
+/** A tiny planet with ruled shading on its dark side. */
+interface Props {
+    kind?: "moon" | "ringed" | "banded"
+    size?: number
+}
+const { kind = "moon", size = 30 } = Astro.props
+const R = 7
+let shade = ""
+for (let y = -R + 0.8; y < R; y += 1.25) {
+    const edge = Math.sqrt(R * R - y * y)
+    // The terminator bows away from the light, which comes from the upper left.
+    const from = edge * (kind === "banded" ? -0.55 : 0.12) - y * 0.35
+    if (from < edge) shade += `M${Math.max(-edge, from).toFixed(2)} ${y.toFixed(2)}H${edge.toFixed(2)}`
+}
+---
+
+<svg viewBox="-13 -13 26 26" width={size} height={size} fill="none" stroke="currentColor" aria-hidden="true">
+    <circle r={R} stroke-width="0.9"></circle>
+    <path d={shade} stroke-width="0.55"></path>
+    {kind === "ringed" && <path d="M-6.4-2.9C-11-.2-12.9 2.5-12 4S-5.4 5 1.8 1.6 13-5.4 12-7-3.4-3.9-6.7-2.1" transform="rotate(8)" stroke-width="0.9" />}
+    {kind === "moon" && <path d="M-3.4-2.6a1.5 1.5 0 1 0 .1 0M-1.6 2.8a1 1 0 1 0 .1 0" stroke-width="0.6" />}
+</svg>
+
+<style>
+    svg { overflow: visible; }
+    circle { fill: var(--planet-fill, var(--paper)); }
+</style>

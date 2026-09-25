@@ -1,8 +1,6 @@
 ---
-import { Image } from "astro:assets"
-import Engraving from "../effects/Engraving.astro"
 import MoonPhase from "../effects/MoonPhase.astro"
-import Icon from "../Icon.astro"
+import OrbitChart from "../effects/OrbitChart.astro"
 import uitLogo from "../../assets/uit-logo.png"
 import { milestones } from "../../data/experience"
 ---
@@ -24,12 +22,20 @@ import { milestones } from "../../data/experience"
             }
         </div>
         {
-            milestones.map(({ icon, shape, heading, eyebrow, summary, progression, footer }, i) => (
+            milestones.map(({ crest, shape, heading, eyebrow, summary, progression, footer }, i) => (
                 <article role="tabpanel" id={`milestone-panel-${i}`} aria-labelledby={`milestone-${i}`} hidden={i !== 0}>
-                    <div class="emblem">
-                        <div class="object"><Engraving shape={shape} /></div>
-                        {icon ? <Icon name={icon} size={28} class="mark" /> : <Image src={uitLogo} alt="UIT logo" width={158} class="logo" />}
-                    </div>
+                    <OrbitChart shape={shape} turn={i}>
+                        {crest && (
+                            <div class="medal" role="img" aria-label="Crest of the University of Information Technology">
+                                <svg viewBox="-60 -60 120 120" fill="none" stroke="currentColor" aria-hidden="true">
+                                    <circle r="57" stroke-width="1.2"></circle>
+                                    <circle r="51" stroke-width="6" stroke-dasharray="1 2.56"></circle>
+                                    <circle r="45" stroke-width="0.8"></circle>
+                                </svg>
+                                <span class="crest" style={`--crest:url("${uitLogo.src}")`} />
+                            </div>
+                        )}
+                    </OrbitChart>
                     <h3>{heading}</h3>
                     <p class="eyebrow">{eyebrow}</p>
                     <p class="summary">{summary}</p>
@@ -131,7 +137,7 @@ import { milestones } from "../../data/experience"
         flex-direction: column;
         align-items: flex-start;
         gap: 12px;
-        padding-top: 4px;
+        container-type: inline-size;
         animation: panel 0.4s var(--out);
     }
 
@@ -141,32 +147,39 @@ import { milestones } from "../../data/experience"
         from { opacity: 0; }
     }
 
-    .emblem {
-        display: flex;
-        align-items: flex-end;
-        gap: 20px;
-        margin-bottom: 8px;
+    article :global(.chart) { margin: -72px 0 4px -24px; }
+
+    /* The crest is struck as a medal and rides the third orbit like a planet. */
+    .medal {
+        position: absolute;
+        top: calc(108 * var(--unit));
+        left: calc(446 * var(--unit));
+        width: 112px;
+        height: 112px;
+        border-radius: 50%;
+        background: var(--paper);
+        color: var(--ink);
+        translate: -50% -50%;
+        animation: bob 7s var(--breathe) infinite alternate;
     }
 
-    .object {
-        width: 210px;
-        height: 210px;
-        margin-left: -12px;
+    @keyframes bob {
+        from { transform: translateY(-4px) rotate(-2deg); }
+        to { transform: translateY(5px) rotate(2deg); }
     }
 
-    .logo {
-        width: 79px;
-        height: 64px;
-        object-fit: contain;
-    }
+    .medal svg { overflow: visible; }
 
-    /* Stands in where the engraving cannot be drawn. */
-    .mark { display: none; color: var(--accent); }
-    .object:has(canvas[hidden]) { display: none; }
-    .object:has(canvas[hidden]) + .mark { display: block; }
+    .crest {
+        position: absolute;
+        inset: 25% 21% 23%;
+        background: currentColor;
+        mask: var(--crest) center / contain no-repeat;
+    }
 
     @media (max-width: 1199.98px) {
-        .object { width: 160px; height: 160px; }
+        article :global(.chart) { margin: 0 0 4px; }
+        .medal { width: 76px; height: 76px; }
     }
 
     h3 {

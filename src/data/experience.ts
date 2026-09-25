@@ -1,11 +1,11 @@
 import type { Shape } from "../scripts/engraving-shapes"
-import type icons from "./icons.json"
 
 export interface Milestone {
     name: string
     activeName?: string
     period: string
-    icon?: keyof typeof icons
+    /** Shows the university crest on the chart. */
+    crest?: boolean
     /** Engraved object shown above the heading. */
     shape: Shape
     heading: string
@@ -20,6 +20,7 @@ export const milestones: Milestone[] = [
         name: "UIT · VNU-HCM",
         period: "2024 – 2028",
         shape: "armillary",
+        crest: true,
         heading: "University of Information Technology, VNU-HCM",
         eyebrow: "Bachelor of Computer Networks and Data Communications",
         summary:
@@ -31,7 +32,6 @@ export const milestones: Milestone[] = [
         name: "Kubernetes RCA",
         activeName: "LLM Root-Cause Analysis",
         period: "2026",
-        icon: "pulse",
         shape: "telescope",
         heading: "LLM-based Root-Cause Analysis for Kubernetes Microservices",
         eyebrow: "Research · AIOps & MLOps pipeline",
@@ -43,7 +43,6 @@ export const milestones: Milestone[] = [
     {
         name: "LLM Pentest Agents",
         period: "2026",
-        icon: "shield-check",
         shape: "probe",
         heading: "LLM Agents for Automated Penetration Testing",
         eyebrow: "Research · Multi-agent security",
@@ -55,7 +54,6 @@ export const milestones: Milestone[] = [
     {
         name: "HealthOS",
         period: "2026",
-        icon: "cpu",
         shape: "heart",
         heading: "HealthOS: Virtual Personal Doctor Platform",
         eyebrow: "End-to-end developer · Frontend, backend, infra & AI",
@@ -67,7 +65,6 @@ export const milestones: Milestone[] = [
     {
         name: "AWS Cloud Labs",
         period: "2026",
-        icon: "cloud-check",
         shape: "cloud",
         heading: "AWS Cloud Labs",
         eyebrow: "Cloud & Linux infrastructure",
@@ -79,7 +76,6 @@ export const milestones: Milestone[] = [
     {
         name: "Warehouse",
         period: "2025 – 2026",
-        icon: "database",
         shape: "crates",
         heading: "Warehouse Management System",
         eyebrow: "Full-stack developer",
