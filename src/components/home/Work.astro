@@ -1,5 +1,6 @@
 ---
 import { Image, getImage } from "astro:assets"
+import Engraving from "../effects/Engraving.astro"
 import FilmDialog from "../FilmDialog.astro"
 import Icon from "../Icon.astro"
 import ProjectFilm from "../framer/ProjectMedia"
@@ -49,7 +50,7 @@ const listed = projects.filter((project) => project.kind !== "Research")
     </div>
     <div class="list">
         {
-            listed.map(({ href, title, kind, year, stack, poster }) => (
+            listed.map(({ href, title, kind, year, stack, poster, emblem }) => (
                 <a class="row" href={href}>
                     <span class="meta">
                         <span class="kind">
@@ -58,6 +59,7 @@ const listed = projects.filter((project) => project.kind !== "Research")
                         <span class="title">{title}</span>
                         <span class="stack">{stack}</span>
                     </span>
+                    <span class="emblem"><Engraving shape={emblem} spacing={3} /></span>
                     <span class="arrow" aria-hidden="true">↗</span>
                     <span class="preview" data-lean>
                         <Image src={poster.image} alt="" width={560} />
@@ -197,6 +199,19 @@ const listed = projects.filter((project) => project.kind !== "Research")
         letter-spacing: 0.06em;
     }
 
+    .emblem {
+        flex: none;
+        width: 132px;
+        height: 132px;
+        margin: -14px 48px -14px 0;
+        transition: opacity 0.4s;
+    }
+
+    /* The screenshot takes its place. */
+    @media (hover: hover) and (min-width: 1200px) {
+        .row:is(:hover, :focus-visible) .emblem { opacity: 0; }
+    }
+
     .arrow {
         font: 400 28px/1.2 var(--title);
         transition: color 0.4s, transform 0.4s var(--spring);
@@ -243,6 +258,7 @@ const listed = projects.filter((project) => project.kind !== "Research")
 
         .row { padding: 20px 4px; }
         .title { font-size: 30px; }
+        .emblem { width: 84px; height: 84px; margin: 0 14px 0 0; }
         .arrow { font-size: 20px; }
         .preview { display: none; }
     }
