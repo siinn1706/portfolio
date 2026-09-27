@@ -1,15 +1,36 @@
 ---
 /**
- * Slowly drifting terrain drawn as contour lines, seen at a low angle, with the moon rising behind it.
- * Signals run along some of the lines. Only animates while on screen.
+ * A moonlit desert drawn in contour lines that swell where the light falls. A radio dish on the ridge listens to the
+ * moon, signals run along the ground, and the ground rises under the pointer and ripples when it is pressed.
+ * Only animates while on screen.
  */
 import Engraving from "./Engraving.astro"
+import MiniPlanet from "./MiniPlanet.astro"
 import Stars from "./Stars.astro"
+
+const at = (r: number, a: number) => `${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`
+// Rays of uneven length, as around the sun and moon in old star atlases.
+const rays = Array.from({ length: 120 }, (_, i) => {
+    const a = (i / 120) * Math.PI * 2
+    return `M${at(50, a)}L${at(i % 10 === 0 ? 96 : i % 5 === 0 ? 80 : i % 2 ? 58 : 65, a)}`
+}).join("")
 ---
 
 <div class="sky" aria-hidden="true">
-    <div class="stars"><Stars count={13} seed={3} depth={0.5} /></div>
-    <div class="moon"><Engraving shape="moon" ink="#e0cfb1" paper="#202620" glow spacing={3.6} /></div>
+    <div class="stars"><Stars count={17} seed={3} depth={0.42} /></div>
+    <span class="meteor"></span>
+    <div class="moon">
+        <svg viewBox="-100 -100 200 200" fill="none" stroke="currentColor">
+            <path class="rays" d={rays} stroke-width="0.5"></path>
+            <circle r="72" stroke-width="0.5" stroke-dasharray="1 2.4"></circle>
+        </svg>
+        <span class="companion"><MiniPlanet kind="ringed" size={38} /></span>
+        <Engraving shape="moon" ink="#eadcc0" paper="#202620" glow spacing={3.2} />
+    </div>
+    <svg class="signal" viewBox="0 0 120 120" fill="none" stroke="currentColor">
+        {[34, 52, 70, 88].map((r, i) => <path d={`M${120 - r} 120A${r} ${r} 0 0 1 120 ${120 - r}`} pathLength="100" style={`--i:${i}`} />)}
+    </svg>
+    <div class="dish"><Engraving shape="dish" ink="#eadcc0" paper="#202620" glow spacing={2.8} /></div>
 </div>
 <canvas data-signal-mesh aria-hidden="true"></canvas>
 
@@ -22,27 +43,110 @@ import Stars from "./Stars.astro"
     }
 
     .sky {
+        --planet-fill: var(--ink);
         position: absolute;
         inset: 0;
+        background: radial-gradient(52% 40% at 36% 27%, rgba(224, 207, 177, 0.2), transparent);
         color: var(--desk);
     }
 
     .moon {
         position: absolute;
-        top: 7%;
-        left: 50%;
-        width: min(62%, 300px);
+        top: 4%;
+        left: 36%;
+        width: 54%;
         aspect-ratio: 1;
-        transform: translateX(-38%);
+        translate: -50% 0;
+    }
+
+    .moon > svg {
+        position: absolute;
+        inset: -35%;
+        width: 170%;
+        opacity: 0.5;
+    }
+
+    .moon :global(.engraving) { position: relative; }
+    .rays { animation: turn 300s linear infinite; }
+
+    @keyframes turn {
+        to { rotate: 360deg; }
+    }
+
+    .companion {
+        position: absolute;
+        top: calc(50% - 19px);
+        left: calc(50% - 19px);
+        animation: orbit 90s linear infinite;
+    }
+
+    /* The distance is 72 of the 200 units of the rays, which span 170% of the moon's box. */
+    @keyframes orbit {
+        from { transform: rotate(190deg) translateX(var(--radius)) rotate(-190deg); }
+        to { transform: rotate(550deg) translateX(var(--radius)) rotate(-550deg); }
+    }
+
+    .moon { container-type: inline-size; }
+    .companion { --radius: 61.2cqw; }
+
+    .dish {
+        position: absolute;
+        right: 2%;
+        bottom: 47.5%;
+        width: 34%;
+        aspect-ratio: 1;
+    }
+
+    .signal {
+        position: absolute;
+        right: 24%;
+        bottom: 71%;
+        width: 20%;
+    }
+
+    .signal path {
+        stroke-width: 1.4;
+        stroke-linecap: round;
+        opacity: 0;
+        animation: listen 4.8s linear calc((3 - var(--i)) * 0.32s) infinite;
+    }
+
+    /* The arcs close in on the receiver. */
+    @keyframes listen {
+        0%, 42%, 100% { opacity: 0; }
+        12%, 20% { opacity: 0.85; }
+    }
+
+    .meteor {
+        position: absolute;
+        top: 3%;
+        left: 92%;
+        width: 120px;
+        height: 1.5px;
+        background: linear-gradient(to right, var(--paper), transparent);
+        opacity: 0;
+        transform: rotate(-32deg);
+        animation: fall 11s linear 3s infinite;
+    }
+
+    @keyframes fall {
+        0% { opacity: 0; transform: rotate(-32deg) translateX(0); }
+        1.5% { opacity: 0.9; }
+        7%, 100% { opacity: 0; transform: rotate(-32deg) translateX(-460px); }
     }
 </style>
 
 <script>
     const BACKGROUND = "#202620"
-    const LINE = "224, 207, 177"
-    const ROWS = 30
-    const COLUMNS = 72
+    const BRIGHT = "rgb(250, 240, 215)"
+    const PLAIN = "rgba(224, 207, 177, 0.8)"
+    const DIM = "rgba(190, 172, 140, 0.62)"
+    const ROWS = 46
+    const COLUMNS = 80
     const SPEED = 0.05
+    /** Where the moon stands across the width, which decides which slopes catch its light. */
+    const MOON = 0.36
+    const HORIZON = 0.3
 
     const hash = (x: number, z: number) => {
         const s = Math.sin(x * 127.1 + z * 311.7 + 420) * 43758.5453
@@ -59,75 +163,154 @@ import Stars from "./Stars.astro"
         return near * (1 - v) + far * v - 0.5
     }
     const height = (x: number, z: number) => noise(x * 1.15, z * 1.05 + 3.4) * 0.95 + noise(x * 2.3 + 9, z * 2.1) * 0.14
+    const clamp = (value: number, low = 0, high = 1) => Math.min(high, Math.max(low, value))
 
-    function draw(canvas: HTMLCanvasElement, time: number) {
-        const context = canvas.getContext("2d")
-        if (!context) return
-        const { width: w, height: h } = canvas
-        const unit = w / 650
-        context.clearRect(0, 0, w, h)
-        context.fillStyle = BACKGROUND
-        context.lineWidth = 2.8 * unit
-        context.lineJoin = "round"
-        for (let row = 0; row < ROWS; row++) {
-            // Rows run from the horizon towards the viewer, evenly spaced in depth.
-            const depth = 5 - (row / (ROWS - 1)) * 4.1
-            const scale = 1 / depth
-            const points: [number, number][] = []
-            for (let column = 0; column <= COLUMNS; column++) {
-                const sx = column / COLUMNS
-                const x = (sx - 0.5) * depth * 0.95
-                const y = height(x + time, depth)
-                points.push([sx * w, h * 0.32 + (0.95 - y) * scale * h * 0.6])
+    interface Ripple {
+        x: number
+        z: number
+        start: number
+    }
+
+    // Halfway between rows evenly spaced on the ground and rows evenly spaced on the picture.
+    const depths = Array.from({ length: ROWS }, (_, row) => {
+        const t = row / (ROWS - 1)
+        return (5 - t * 4.25) * 0.5 + (1 / (0.2 + t * 1.13)) * 0.5
+    })
+
+    class Terrain {
+        ripples: Ripple[] = []
+        pointer = { x: 0, z: 2, swell: 0, target: 0 }
+
+        constructor(readonly canvas: HTMLCanvasElement) {}
+
+        /** The spot on the ground below a point of the picture, both given as shares of its size. */
+        ground(px: number, py: number): { x: number; z: number } {
+            const z = clamp(0.57 / Math.max(py - HORIZON, 0.01), 0.95, 4.6)
+            return { x: (px - 0.5) * z * 0.95, z }
+        }
+
+        ripple(x: number, z: number, now: number): void {
+            this.ripples = [...this.ripples.filter((r) => now - r.start < 4), { x, z, start: now }]
+        }
+
+        private lift(x: number, z: number, now: number): number {
+            const { pointer } = this
+            let y = pointer.swell > 0.01 ? 0.5 * pointer.swell * Math.exp(-((x - pointer.x) ** 2 + (z - pointer.z) ** 2) / 0.16) : 0
+            for (const r of this.ripples) {
+                const age = now - r.start
+                const front = Math.hypot(x - r.x, z - r.z) - age * 1.25
+                if (front < 0.8 && front > -1.2) y += 0.26 * Math.exp(-age * 0.85 - (front / 0.3) ** 2) * Math.cos(front * 9)
             }
-            const trace = () => {
+            return y
+        }
+
+        draw(now: number): void {
+            const { canvas, pointer } = this
+            const context = canvas.getContext("2d")
+            if (!context) return
+            const { width: w, height: h } = canvas
+            const unit = w / 650
+            const time = now * SPEED
+            pointer.swell += (pointer.target - pointer.swell) * 0.07
+            context.clearRect(0, 0, w, h)
+            context.lineCap = "round"
+            context.lineJoin = "round"
+            const xs = Array.from({ length: COLUMNS + 1 }, (_, c) => (c / COLUMNS) * w)
+            depths.forEach((depth, row) => {
+                const near = row / (ROWS - 1)
+                const scale = (1 / depth) * h * 0.6
+                const levels = xs.map((_, c) => {
+                    const x = (c / COLUMNS - 0.5) * depth * 0.95
+                    // Flatter in front, so that no single hill fills the foreground.
+                    return height(x + time, depth) * clamp(depth / 1.7, 0.4) + this.lift(x, depth, now)
+                })
+                const ys = levels.map((y) => h * HORIZON + (0.95 - y) * scale)
+
+                // Nearer ground hides what lies behind it.
                 context.beginPath()
-                points.forEach(([x, y], i) => (i ? context.lineTo(x, y) : context.moveTo(x, y)))
-            }
-            // Nearer ground hides what lies behind it.
-            trace()
-            context.lineTo(w, h)
-            context.lineTo(0, h)
-            context.closePath()
-            context.fill()
-            trace()
-            context.strokeStyle = `rgba(${LINE}, ${0.74 - (row / ROWS) * 0.14})`
-            context.stroke()
-            if (row % 4 !== 2) continue
-            // A short bright stretch of the line, fading behind the head of the signal.
-            const head = ((time * (0.9 + (row % 3) * 0.35) + row * 0.37) % 1.4) * COLUMNS
-            for (let step = 0; step < 9; step++) {
-                const from = points[Math.floor(head) - step - 1]
-                const to = points[Math.floor(head) - step]
-                if (!from || !to) continue
+                xs.forEach((x, c) => context.lineTo(x, ys[c]))
+                context.lineTo(w, h)
+                context.lineTo(0, h)
+                context.closePath()
+                context.fillStyle = BACKGROUND
+                context.fill()
+
+                // Each line is a thin ribbon, thick on slopes that face the moon and hair-thin in their shadow.
+                const halves = levels.map((_, c) => {
+                    const slope = (levels[Math.min(COLUMNS, c + 1)] - levels[Math.max(0, c - 1)]) / ((2 / COLUMNS) * depth * 0.95)
+                    const toMoon = clamp((MOON - c / COLUMNS) * 5, -1, 1)
+                    const lit = clamp(0.42 - slope * toMoon * 0.85 + slope * 0.12)
+                    return unit * (0.28 + near * 0.35 + lit * lit * (1.5 + near * 1.9))
+                })
                 context.beginPath()
-                context.moveTo(...from)
-                context.lineTo(...to)
-                context.strokeStyle = `rgba(247, 243, 233, ${0.95 - step * 0.1})`
-                context.lineWidth = 4.4 * unit
-                context.stroke()
-            }
-            context.lineWidth = 2.8 * unit
+                xs.forEach((x, c) => context.lineTo(x, ys[c] - halves[c]))
+                for (let c = COLUMNS; c >= 0; c--) context.lineTo(xs[c], ys[c] + halves[c])
+                context.closePath()
+                // The moon leaves a path of light on the ground that widens towards the viewer.
+                const reach = w * (0.2 + near * 0.5)
+                const light = context.createLinearGradient(w * MOON - reach, 0, w * MOON + reach, 0)
+                for (const [stop, colour] of [[0, DIM], [0.28, PLAIN], [0.5, BRIGHT], [0.72, PLAIN], [1, DIM]] as const) light.addColorStop(stop, colour)
+                context.fillStyle = light
+                context.fill()
+
+                if (row % 6 !== 3) return
+                // A short bright stretch of the line, fading behind the head of the signal.
+                const head = ((time * (0.9 + (row % 4) * 0.3) + row * 0.37) % 1.35) * COLUMNS
+                for (let step = 0; step < 12; step++) {
+                    const c = Math.floor(head) - step
+                    if (c < 1 || c > COLUMNS) continue
+                    const part = step === 0 ? head % 1 : 1
+                    context.beginPath()
+                    context.moveTo(xs[c - 1], ys[c - 1])
+                    context.lineTo(xs[c - 1] + (xs[c] - xs[c - 1]) * part, ys[c - 1] + (ys[c] - ys[c - 1]) * part)
+                    context.strokeStyle = `rgba(255, 250, 238, ${1 - step * 0.082})`
+                    context.lineWidth = unit * (1.6 + near * 3.2) * (1 - step * 0.05)
+                    context.stroke()
+                }
+            })
         }
     }
 
     document.querySelectorAll<HTMLCanvasElement>("[data-signal-mesh]").forEach((canvas) => {
         const still = matchMedia("(prefers-reduced-motion: reduce)").matches
+        const terrain = new Terrain(canvas)
+        const { pointer } = terrain
         let frame = 0
-        const tick = (now: number) => {
-            draw(canvas, (now / 1000) * SPEED)
+        let next = 0
+        const tick = (ms: number) => {
+            const now = ms / 1000
+            // A wave leaves the foot of the dish every few seconds.
+            if (now > next) {
+                if (next) terrain.ripple(1.25, 4.1, now)
+                next = now + 7
+            }
+            terrain.draw(now)
             frame = requestAnimationFrame(tick)
         }
         new ResizeObserver(([entry]) => {
-            const ratio = Math.min(devicePixelRatio, 2)
+            const ratio = clamp(devicePixelRatio, 1.5, 2)
             canvas.width = Math.round(entry.contentRect.width * ratio)
             canvas.height = Math.round(entry.contentRect.height * ratio)
-            draw(canvas, (performance.now() / 1000) * SPEED)
+            terrain.draw(performance.now() / 1000)
         }).observe(canvas)
         if (still) return
         new IntersectionObserver(([entry]) => {
             cancelAnimationFrame(frame)
             if (entry.isIntersecting) frame = requestAnimationFrame(tick)
         }).observe(canvas)
+
+        const locate = (event: PointerEvent) => {
+            const box = canvas.getBoundingClientRect()
+            return terrain.ground((event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height)
+        }
+        canvas.addEventListener("pointermove", (event) => {
+            if (event.pointerType === "touch") return
+            Object.assign(pointer, locate(event), { target: 1 })
+        })
+        canvas.addEventListener("pointerleave", () => (pointer.target = 0))
+        canvas.addEventListener("pointerdown", (event) => {
+            const { x, z } = locate(event)
+            terrain.ripple(x, z, performance.now() / 1000)
+        })
     })
 </script>
