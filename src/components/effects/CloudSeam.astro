@@ -1,0 +1,40 @@
+---
+/** A bank of engraved clouds along the bottom of a section, in the colour of the one that follows, so the two run into each other. */
+import EngravedClouds from "./EngravedClouds.astro"
+
+interface Props {
+    to: "night" | "day"
+}
+const { to } = Astro.props
+const [ink, paper] = to === "night" ? ["#deccb0", "#202620"] : ["#202620", "#f7f3e9"]
+---
+
+<div class="seam" style={`--next:${paper}`} aria-hidden="true">
+    <EngravedClouds ink={ink} paper={paper} rise={0.72} />
+</div>
+
+<style>
+    .seam {
+        position: absolute;
+        right: 0;
+        bottom: -1px;
+        left: 0;
+        height: 260px;
+        pointer-events: none;
+    }
+
+    /* Backs the foot of the bank, where the engraving fades out, so it fades into the next section. */
+    .seam::before {
+        content: "";
+        position: absolute;
+        inset: 62% 0 0;
+        background: linear-gradient(transparent, var(--next) 30%);
+    }
+
+    .seam :global(.engraved-clouds) { position: relative; }
+
+    @media (max-width: 1199.98px) {
+        .seam { height: 150px; }
+        .seam::before { top: 68%; background: linear-gradient(transparent, var(--next) 12%); }
+    }
+</style>

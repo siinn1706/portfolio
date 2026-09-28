@@ -321,7 +321,8 @@ function start(canvases: HTMLCanvasElement[]): void {
             const plate = byCanvas.get(target)
             if (!plate || !contentRect.width) continue
             // Small plates get extra pixels, because their lines are thinner.
-            const [least, most] = plate.subject === "clouds" ? [1, 1.5] : [1.5, contentRect.width > 260 ? 1.5 : 2]
+            // Low banks of clouds are cheap enough to draw with smooth edges.
+            const [least, most] = plate.subject === "clouds" ? [contentRect.height < 300 ? 1.5 : 1, 1.5] : [1.5, contentRect.width > 260 ? 1.5 : 2]
             const ratio = Math.min(Math.max(devicePixelRatio, least), most)
             plate.ratio = ratio
             plate.canvas.width = Math.round(contentRect.width * ratio)

@@ -1,4 +1,5 @@
 ---
+import CloudSeam from "../effects/CloudSeam.astro"
 import { ConstellationSky } from "../framer/Ornaments"
 import ScrollFillText from "../framer/ScrollFillText"
 ---
@@ -31,6 +32,7 @@ import ScrollFillText from "../framer/ScrollFillText"
         />
     </div>
     <div class="glow" aria-hidden="true"></div>
+    <CloudSeam to="day" />
     <div class="text">
         <ScrollFillText
             client:load
@@ -54,8 +56,8 @@ import ScrollFillText from "../framer/ScrollFillText"
         flex-direction: column;
         justify-content: center;
         align-items: center;
-        min-height: 100vh;
-        padding: 48px 40px;
+        min-height: 118vh;
+        padding: 48px 40px 240px;
         overflow: clip;
         background: var(--ink);
     }
@@ -83,6 +85,6 @@ import ScrollFillText from "../framer/ScrollFillText"
     }
 
     @media (max-width: 1199.98px) {
-        section { padding: 32px 20px; }
+        section { min-height: 100vh; padding: 32px 20px 150px; }
     }
 </style>
