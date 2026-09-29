@@ -1,4 +1,5 @@
 ---
+import CloudSeam from "../effects/CloudSeam.astro"
 import Engraving from "../effects/Engraving.astro"
 import Stars from "../effects/Stars.astro"
 import { site } from "../../data/site"
@@ -12,7 +13,7 @@ const endpoint = accessKey ? "https://api.web3forms.com/submit" : undefined
     <div class="flight" aria-hidden="true">
         <Stars count={9} seed={23} depth={0.9} />
         <svg viewBox="0 0 560 420" fill="none"><path d="M4 404C120 408 214 372 236 304S168 206 132 250s26 104 120 70 128-96 148-146" /></svg>
-        <div class="plane"><Engraving shape="plane" spacing={4} /></div>
+        <div class="plane" data-plane><Engraving shape="plane" spacing={4} /></div>
     </div>
     <h2 data-text-effect="word">Interested in<br />working <em>together?</em></h2>
     <form method="post" action={endpoint} data-contact-form data-endpoint={endpoint}>
@@ -46,10 +47,19 @@ const endpoint = accessKey ? "https://api.web3forms.com/submit" : undefined
             </div>
         </div>
     </form>
+    <CloudSeam to="night" />
 </section>
 
 <style>
-    .section { gap: 64px; }
+    .section {
+        --section-gap: 64px;
+        padding-bottom: 270px;
+    }
+
+    /* Keeps the seam at the full width of the page. */
+    .section > :global(.seam) { max-width: none; }
+
+    form { position: relative; z-index: 1; }
 
     .section > .flight {
         position: absolute;
@@ -59,6 +69,11 @@ const endpoint = accessKey ? "https://api.web3forms.com/submit" : undefined
         aspect-ratio: 4 / 3;
         color: var(--accent);
         pointer-events: none;
+    }
+
+    /* On wide screens the course of the whole page leads up to the plane instead. */
+    @media (min-width: 1200px) {
+        .flight > svg { display: none; }
     }
 
     .flight > svg { width: 100%; }
@@ -211,7 +226,7 @@ const endpoint = accessKey ? "https://api.web3forms.com/submit" : undefined
     }
 
     @media (max-width: 1199.98px) {
-        .section { gap: 28px; }
+        .section { --section-gap: 28px; padding-bottom: 170px; }
 
         .section > .flight {
             top: 36px;
