@@ -1,4 +1,5 @@
 ---
+import Chapter from "../Chapter.astro"
 import MoonPhase from "../effects/MoonPhase.astro"
 import OrbitChart from "../effects/OrbitChart.astro"
 import uitLogo from "../../assets/uit-logo.png"
@@ -6,6 +7,7 @@ import { milestones } from "../../data/experience"
 ---
 
 <section id="experience" class="section">
+    <Chapter number={3} name="Experience" />
     <h2 class="heading" data-text-effect="word">Where I’ve studied,<br />and what I <em>built</em> along the way.</h2>
     <div class="timeline" data-timeline>
         <div class="rows" role="tablist" aria-label="Milestones" aria-orientation="vertical">

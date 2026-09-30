@@ -1,4 +1,5 @@
 ---
+import Chapter from "../Chapter.astro"
 import CollapsingLetterLadder from "../framer/CollapsingLetterLadder"
 
 const reveals = [
@@ -11,6 +12,7 @@ const reveals = [
 ---
 
 <section id="ladder" class="section">
+    <Chapter number={1} name="The path" />
     <h2 data-text-effect="word">I trace the paths<br />behind <em>working systems</em>.</h2>
     <div class="ladder">
         <CollapsingLetterLadder

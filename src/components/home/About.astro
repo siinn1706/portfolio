@@ -1,4 +1,5 @@
 ---
+import Chapter from "../Chapter.astro"
 import { Image } from "astro:assets"
 import SignalMesh from "../effects/SignalMesh.astro"
 import portrait from "../../assets/portrait.webp"
@@ -8,6 +9,7 @@ const photo = { src: portrait, widths: [480, 720, 960], sizes: "(max-width: 1199
 ---
 
 <section id="about" class="section">
+    <Chapter number={2} name="About" align="right" />
     <h2 class="heading" data-text-effect="word">Văn Nam is a <em>networks student</em><br />based in Ho Chi Minh City.</h2>
     <div class="media">
         <figure class="photo">
@@ -30,7 +32,7 @@ const photo = { src: portrait, widths: [480, 720, 960], sizes: "(max-width: 1199
 
 <style>
     .section {
-        gap: 40px;
+        --section-gap: 40px;
         padding-top: 96px;
     }
 
@@ -94,7 +96,7 @@ const photo = { src: portrait, widths: [480, 720, 960], sizes: "(max-width: 1199
 
     @media (max-width: 1199.98px) {
         .section {
-            gap: 24px;
+            --section-gap: 24px;
             padding-top: 56px;
         }
 

@@ -1,0 +1,46 @@
+---
+/** Opens a section. The moon waxes from chapter to chapter and is full when the page ends. */
+import MoonPhase from "./effects/MoonPhase.astro"
+
+interface Props {
+    number: 1 | 2 | 3 | 4 | 5 | 6 | 7
+    name: string
+    align?: "left" | "right"
+}
+const { number, name, align = "left" } = Astro.props
+const numeral = ["I", "II", "III", "IV", "V", "VI", "VII"][number - 1]
+---
+
+<p class:list={["chapter", align]} data-appear>
+    <MoonPhase lit={(number - 1) / 6} />
+    <span class="numeral">{numeral}</span>
+    <span>{name}</span>
+</p>
+
+<style>
+    .chapter {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        /* Sits close to the heading, whatever gap the section uses. */
+        margin-bottom: calc(20px - var(--section-gap));
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 18px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+    }
+
+    .right { justify-content: flex-end; }
+
+    .numeral {
+        min-width: 1em;
+        font: 600 14px/18px var(--display);
+        letter-spacing: 0.08em;
+    }
+
+    @media (max-width: 1199.98px) {
+        .chapter { margin-bottom: calc(10px - var(--section-gap)); }
+    }
+</style>
