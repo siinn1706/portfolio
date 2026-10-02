@@ -1,7 +1,9 @@
 ---
 import { getImage } from "astro:assets"
 import Base from "../../layouts/Base.astro"
+import CloudSeam from "../../components/effects/CloudSeam.astro"
 import Engraving from "../../components/effects/Engraving.astro"
+import OrbitChart from "../../components/effects/OrbitChart.astro"
 import Stars from "../../components/effects/Stars.astro"
 import Icon from "../../components/Icon.astro"
 import RollingArrowLink from "../../components/RollingArrowLink.astro"
@@ -43,13 +45,13 @@ const facts = [
         <header>
             <div class="inner">
                 <div class="top">
-                    <a class="arrow-link" href={to("/#work")}>All work <Icon name="arrow-up-right" size={14} /></a>
+                    <a class="arrow-link" href={to("/#work")}><span aria-hidden="true">←</span> All work</a>
                     <p class="label">{project.kind}</p>
                 </div>
                 {project.emblem && (
                     <div class="emblem" aria-hidden="true">
                         <Stars count={6} seed={project.slug.length} depth={0.5} />
-                        <Engraving shape={project.emblem} spacing={4} />
+                        <OrbitChart shape={project.emblem} turn={projects.indexOf(project)} flip />
                     </div>
                 )}
                 <div class="title">
@@ -101,6 +103,7 @@ const facts = [
         </section>
         <section class="highlights">
             <div class="inner">
+                <div class="sky" aria-hidden="true"><Stars count={16} seed={project.slug.length + 3} depth={0.4} /></div>
                 <h2 class="heading" data-text-effect="word">Worth a closer look.</h2>
                 <div class="grid">
                     {
@@ -120,6 +123,7 @@ const facts = [
                 {
                     previous && (
                         <a href={previous.href} rel="prev">
+                            {previous.emblem && <span class="mark"><Engraving shape={previous.emblem} spacing={3} /></span>}
                             <span class="label">Previous</span>
                             <span class="name">{previous.title}</span>
                         </a>
@@ -128,22 +132,26 @@ const facts = [
                 {
                     next && (
                         <a class="next" href={next.href} rel="next">
+                            {next.emblem && <span class="mark"><Engraving shape={next.emblem} spacing={3} /></span>}
                             <span class="label">Next</span>
                             <span class="name">{next.title}</span>
                         </a>
                     )
                 }
             </div>
+            <CloudSeam to="night" />
         </nav>
     </main>
     <footer>
+        <div class="sky" aria-hidden="true"><Stars count={18} seed={11} depth={0.4} /></div>
+        <div class="moon" aria-hidden="true"><Engraving shape="moon" ink="#deccb0" paper="#202620" glow spacing={3.6} /></div>
         <div class="inner">
             <p data-text-effect="word">Keep building. Keep looking.</p>
             <div class="links">
-                <a class="arrow-link" href={to("/#contact")}>Get in touch <Icon name="arrow-up-right" size={14} /></a>
+                <a class="arrow-link" href={to("/#contact")}>Get in touch <Icon name="arrow-right" size={14} /></a>
                 <RollingArrowLink href={site.linkedin}>LinkedIn</RollingArrowLink>
                 <RollingArrowLink href={site.cv}>Download CV</RollingArrowLink>
-                <a class="arrow-link" href={to("/")}>Back to home <Icon name="arrow-up-right" size={14} /></a>
+                <a class="arrow-link" href={to("/")}>Back to home <Icon name="arrow-right" size={14} /></a>
             </div>
         </div>
     </footer>
@@ -176,12 +184,15 @@ const facts = [
 
     .emblem {
         position: absolute;
-        top: 18px;
-        right: -12px;
-        width: 276px;
-        height: 276px;
+        top: 0;
+        right: 0;
+        width: min(660px, 100%);
+        container-type: inline-size;
         color: var(--accent);
     }
+
+    /* Lets the lines of the chart run on behind the title. */
+    .emblem :global(.sky) { opacity: 0.8; }
 
     .title { position: relative; padding-top: 72px; }
 
@@ -291,12 +302,28 @@ const facts = [
     }
 
     .highlights {
-        padding: 112px 40px 128px;
-        background: var(--ink);
+        padding: 0 40px 128px;
         color: var(--paper);
     }
 
-    .highlights .inner { gap: 56px; }
+    /* A piece of night sky set into the page, like the moonlit card on the home page. */
+    .highlights .inner {
+        position: relative;
+        gap: 56px;
+        padding: 88px 64px 96px;
+        border-radius: 8px;
+        background: var(--ink);
+    }
+
+    .highlights .inner > :not(.sky) { position: relative; }
+
+    .highlights .sky,
+    footer .sky {
+        position: absolute;
+        inset: 0;
+        color: var(--desk);
+        opacity: 0.55;
+    }
 
     .grid {
         display: grid;
@@ -325,7 +352,16 @@ const facts = [
         text-wrap: pretty;
     }
 
-    .pager { padding: 0 40px 96px; }
+    .pager {
+        position: relative;
+        padding: 0 40px 330px;
+    }
+
+    .mark {
+        width: 148px;
+        height: 148px;
+        margin: 0 -8px;
+    }
 
     .pager .inner {
         flex-direction: row;
@@ -360,12 +396,21 @@ const facts = [
     }
 
     footer {
-        padding: 112px 40px 48px;
+        position: relative;
+        padding: 72px 40px 56px;
         background: var(--ink);
         color: var(--paper);
     }
 
-    footer .inner { gap: 64px; }
+    footer .inner { position: relative; gap: 64px; }
+
+    .moon {
+        position: absolute;
+        right: 6%;
+        bottom: -60px;
+        width: 320px;
+        height: 320px;
+    }
 
     footer p {
         font: italic 200 72px/1.05 var(--serif);
@@ -401,13 +446,11 @@ const facts = [
         header .inner { gap: 32px; }
 
         .emblem {
-            top: 24px;
-            right: -6px;
-            width: 150px;
-            height: 150px;
+            top: 28px;
+            width: min(380px, 100%);
         }
 
-        .title { padding-top: 96px; }
+        .title { padding-top: 168px; }
         /* Keeps the longest word, "Management", inside narrow phones. */
         h1 { font-size: min(64px, 15.2vw); }
         .tagline { font-size: 26px; }
@@ -441,8 +484,8 @@ const facts = [
         .overview p { font-size: 25px; }
         .part p { font-size: 18px; }
 
-        .highlights { padding: 64px 20px 72px; }
-        .highlights .inner { gap: 32px; }
+        .highlights { padding: 0 20px 64px; }
+        .highlights .inner { gap: 32px; padding: 48px 24px 56px; }
         .highlights .heading { font-size: 34px; }
 
         .grid {
@@ -453,12 +496,14 @@ const facts = [
         h3 { font-size: 26px; }
         article p { font-size: 18px; }
 
-        .pager { padding: 0 20px 56px; }
+        .pager { padding: 0 20px 200px; }
+        .mark { width: 84px; height: 84px; }
+        .moon { right: -40px; bottom: auto; top: 0; width: 170px; height: 170px; }
         .name { font-size: 38px; }
 
-        footer { padding: 64px 20px 40px; }
+        footer { padding: 56px 20px 40px; }
         footer .inner { gap: 40px; }
-        footer p { font-size: 40px; }
+        footer p { max-width: 6.2em; font-size: 40px; }
         .links { flex-wrap: wrap; gap: 20px 28px; }
     }
 </style>
