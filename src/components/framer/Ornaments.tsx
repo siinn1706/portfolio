@@ -788,7 +788,7 @@ export function ConstellationSky(props: ConstellationSkyProps) {
         const ctx = canvas.getContext("2d")
         if (!ctx) return
         const moving = drift && !isStatic && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        let w = 0, h = 0, raf = 0, visible = true
+        let w = 0, h = 0, raf = 0
         let placed: PlacedFigure[] = []
         const pointer = { x: -1e4, y: -1e4 }
         const focus = figures.map(() => 0)
@@ -912,7 +912,7 @@ export function ConstellationSky(props: ConstellationSkyProps) {
         }
 
         const loop = (time: number) => {
-            if (visible) draw(time)
+            draw(time)
             raf = requestAnimationFrame(loop)
         }
 
@@ -920,7 +920,11 @@ export function ConstellationSky(props: ConstellationSkyProps) {
         draw(0)
         const ro = new ResizeObserver(() => { resize(); if (!moving) draw(0) })
         ro.observe(canvas)
-        const io = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting })
+        // Off screen the loop stops completely instead of idling.
+        const io = new IntersectionObserver(([entry]) => {
+            cancelAnimationFrame(raf)
+            if (entry.isIntersecting && !isStatic) raf = requestAnimationFrame(loop)
+        })
         io.observe(canvas)
         const onMove = (e: PointerEvent) => {
             const rect = canvas.getBoundingClientRect()
@@ -931,7 +935,6 @@ export function ConstellationSky(props: ConstellationSkyProps) {
         if (!isStatic) {
             window.addEventListener("pointermove", onMove, { passive: true })
             document.documentElement.addEventListener("pointerleave", onLeave)
-            raf = requestAnimationFrame(loop)
         }
         return () => {
             cancelAnimationFrame(raf)
