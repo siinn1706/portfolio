@@ -675,6 +675,8 @@ interface ConstellationSkyProps {
     centerSize: number
     ringScale: number
     drift: boolean
+    milkyWay: boolean
+    meteors: boolean
     cursorLinks: boolean
     cursorDist: number
     cursorColor: string
@@ -683,6 +685,42 @@ interface ConstellationSkyProps {
     activeColor: string
     pull: number
     style?: CSSProperties
+}
+
+/** Stipples a band of star dust across the sky, with a darker rift along its middle. */
+function paintGalaxy(target: HTMLCanvasElement, w: number, h: number, dpr: number, color: string, warm: string): void {
+    target.width = Math.max(1, Math.round(w * dpr))
+    target.height = Math.max(1, Math.round(h * dpr))
+    const ctx = target.getContext("2d")
+    if (!ctx) return
+    ctx.scale(dpr, dpr)
+    const rng = seeded(1917)
+    const bell = () => (rng() + rng() + rng() + rng() - 2) / 2
+    const spread = Math.min(h * 0.34, 260)
+    const middle = (u: number) => h * (0.86 - u * 0.74) + Math.sin(u * 7) * h * 0.035
+    for (let i = 0; i < 26; i++) {
+        const u = (i + 0.5) / 26
+        const r = spread * (0.75 + rng() * 0.5)
+        const glow = ctx.createRadialGradient(u * w, middle(u), 0, u * w, middle(u), r)
+        glow.addColorStop(0, i % 3 ? color : warm)
+        glow.addColorStop(1, "transparent")
+        ctx.globalAlpha = 0.016
+        ctx.fillStyle = glow
+        ctx.fillRect(u * w - r, middle(u) - r, r * 2, r * 2)
+    }
+    const count = Math.round(Math.min(5200, (w * h) / 230))
+    for (let i = 0; i < count; i++) {
+        const u = rng() * 1.1 - 0.05
+        const v = bell()
+        const rift = Math.abs(v - 0.05 - Math.sin(u * 15) * 0.06)
+        if (rift < 0.06 && rng() < 0.75) continue
+        ctx.globalAlpha = (0.1 + rng() * 0.4) * (1 - Math.abs(v) * 0.7)
+        ctx.fillStyle = rng() < 0.18 ? warm : color
+        const r = rng() < 0.03 ? 1 : 0.3 + rng() * 0.38
+        ctx.beginPath()
+        ctx.arc(u * w, middle(u) + v * spread * 1.25, r, 0, Math.PI * 2)
+        ctx.fill()
+    }
 }
 
 interface PlacedFigure { name: string; points: Array<SkyPoint & { px: number; py: number }>; lines: Array<[number, number]> }
@@ -770,7 +808,7 @@ function layoutSky(figures: SkyFigure[], w: number, h: number, centerOn: string,
 export function ConstellationSky(props: ConstellationSkyProps) {
     const {
         starColor = "#F7F3E9", warmColor = "#E8B98A", lineColor = "#F7F3E9", labelColor = "#D9B98A", background = "#202620", lineOpacity = 0.32, showLabels = true,
-        fieldStars = 260, centerOn = "Gemini", centerSize = 0.5, ringScale = 0.6, drift = true,
+        fieldStars = 260, centerOn = "Gemini", centerSize = 0.5, ringScale = 0.6, drift = true, milkyWay = true, meteors = true,
         cursorLinks = true, cursorDist = 230, cursorColor = "#D9B98A", cursorWidth = 1.4, cursorOpacity = 0.85, activeColor = "#F2E2C2", pull = 14,
     } = props
     const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -790,6 +828,10 @@ export function ConstellationSky(props: ConstellationSkyProps) {
         const moving = drift && !isStatic && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
         let w = 0, h = 0, raf = 0
         let placed: PlacedFigure[] = []
+        // The galaxy never changes, so it is painted once per size and then copied.
+        const galaxy = document.createElement("canvas")
+        const meteor = { start: 0, life: 0, x: 0, y: 0, dx: 0, dy: 0, next: 0 }
+        const chance = seeded(311)
         const pointer = { x: -1e4, y: -1e4 }
         const focus = figures.map(() => 0)
         // Eased cursor pull per star: constellation stars first, then field stars.
@@ -807,6 +849,37 @@ export function ConstellationSky(props: ConstellationSkyProps) {
             canvas.height = Math.max(1, Math.round(h * dpr))
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
             placed = layoutSky(figures, w, h, centerOn, Math.min(0.8, Math.max(0.2, centerSize)), Math.max(0.1, ringScale))
+            if (milkyWay) paintGalaxy(galaxy, w, h, dpr, starColor, warmColor)
+        }
+
+        // One streak at a time, every few seconds, always falling to the lower left.
+        const drawMeteor = (t: number) => {
+            if (!meteor.next) meteor.next = t + 1.5
+            if (t > meteor.next) {
+                const angle = Math.PI * (0.78 + chance() * 0.1)
+                const speed = Math.max(w, 700) * (0.5 + chance() * 0.25)
+                Object.assign(meteor, { start: t, life: 0.9 + chance() * 0.6, x: w * (0.35 + chance() * 0.65), y: h * chance() * 0.4, dx: Math.cos(angle) * speed, dy: Math.sin(angle) * speed })
+                meteor.next = t + meteor.life + 3 + chance() * 5
+            }
+            const age = (t - meteor.start) / meteor.life
+            if (!meteor.life || age >= 1) return
+            const travel = (t - meteor.start) * (1.15 - age * 0.3)
+            const x = meteor.x + meteor.dx * travel, y = meteor.y + meteor.dy * travel
+            const tail = 0.24 * Math.min(1, age * 4)
+            const trail = ctx.createLinearGradient(x, y, x - meteor.dx * tail, y - meteor.dy * tail)
+            trail.addColorStop(0, activeColor)
+            trail.addColorStop(1, "transparent")
+            ctx.globalAlpha = Math.sin(Math.PI * Math.min(1, age * 1.1)) * 0.9
+            ctx.strokeStyle = trail
+            ctx.lineWidth = 1.6
+            ctx.beginPath()
+            ctx.moveTo(x, y)
+            ctx.lineTo(x - meteor.dx * tail, y - meteor.dy * tail)
+            ctx.stroke()
+            ctx.fillStyle = activeColor
+            ctx.beginPath()
+            ctx.arc(x, y, 1.9, 0, Math.PI * 2)
+            ctx.fill()
         }
 
         // Moves star k toward the pointer and returns its position plus how close it is (0–1).
@@ -831,6 +904,10 @@ export function ConstellationSky(props: ConstellationSkyProps) {
 
             const links: Array<[number, number, number]> = []
             const sway = moving ? Math.sin((t / 90) * Math.PI * 2) * 4 : 0
+            if (milkyWay && galaxy.width) {
+                ctx.globalAlpha = 1
+                ctx.drawImage(galaxy, sway * 2, 0, w, h)
+            }
             field.forEach((s, j) => {
                 const [x, y, near] = attract(starCount + j, s.x * w + sway, s.y * h)
                 if (near > 0.01) links.push([x, y, near])
@@ -908,6 +985,7 @@ export function ConstellationSky(props: ConstellationSkyProps) {
                     ctx.stroke()
                 }
             }
+            if (moving && meteors) drawMeteor(t)
             ctx.globalAlpha = 1
         }
 
@@ -943,7 +1021,7 @@ export function ConstellationSky(props: ConstellationSkyProps) {
             window.removeEventListener("pointermove", onMove)
             document.documentElement.removeEventListener("pointerleave", onLeave)
         }
-    }, [figures, field, centerOn, centerSize, ringScale, starColor, warmColor, lineColor, labelColor, lineOpacity, showLabels, drift, isStatic, cursorLinks, cursorDist, cursorColor, cursorWidth, cursorOpacity, activeColor, pull])
+    }, [figures, field, centerOn, centerSize, ringScale, starColor, warmColor, lineColor, labelColor, lineOpacity, showLabels, drift, milkyWay, meteors, isStatic, cursorLinks, cursorDist, cursorColor, cursorWidth, cursorOpacity, activeColor, pull])
 
     return (
         <div aria-hidden="true" style={{ position: "relative", width: "100%", height: "100%", overflow: "hidden", background, pointerEvents: "none", ...props.style }}>
@@ -965,6 +1043,8 @@ addPropertyControls(ConstellationSky, {
     centerSize: { type: ControlType.Number, defaultValue: 0.5, min: 0.2, max: 0.8, step: 0.05, title: "Center Size" },
     ringScale: { type: ControlType.Number, defaultValue: 0.6, min: 0.1, max: 1, step: 0.02, title: "Others Size" },
     drift: { type: ControlType.Boolean, defaultValue: true },
+    milkyWay: { type: ControlType.Boolean, defaultValue: true, title: "Milky Way" },
+    meteors: { type: ControlType.Boolean, defaultValue: true },
     cursorLinks: { type: ControlType.Boolean, defaultValue: true, title: "Cursor Links" },
     cursorDist: { type: ControlType.Number, defaultValue: 230, min: 40, max: 500, step: 10, title: "Cursor Reach" },
     cursorColor: { type: ControlType.Color, defaultValue: "#D9B98A", title: "Cursor Line" },
