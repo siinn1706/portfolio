@@ -1,5 +1,5 @@
 ---
-/** Numbered steps joined by short connectors. Stacks along a vertical rule on small screens. */
+/** Numbered steps joined by a wire that carries a packet from one to the next. Stacks along a vertical rule on small screens. */
 import Icon from "./Icon.astro"
 import type { Step } from "../data/diagrams"
 
@@ -10,13 +10,14 @@ interface Props {
 const { steps, large = false } = Astro.props
 ---
 
-<ol class:list={{ large }} role="list">
+<ol class:list={{ large }} role="list" style={`--count:${steps.length - 1}`}>
     {
         steps.map(({ icon, label, detail }, i) => (
             <li>
                 <p class="index">
                     {String(i + 1).padStart(2, "0")}
                     <Icon name={icon} size={large ? 16 : 15} />
+                    {i < steps.length - 1 && <span class="wire" style={`--leg:${i}`} />}
                 </p>
                 <p class="label">{label}</p>
                 <p class="detail">{detail}</p>
@@ -56,14 +57,35 @@ const { steps, large = false } = Astro.props
 
     .large li { gap: 6px; }
 
-    li + li::before {
+    /* Runs from the icon to the next number. */
+    .wire {
+        position: relative;
+        flex: 1;
+        height: 1px;
+        margin: 0 calc(-1 * (var(--gap) + var(--connector))) 0 6px;
+        background: var(--line);
+    }
+
+    .wire::after {
         content: "";
         position: absolute;
-        top: 0;
-        left: calc(-1 * (var(--gap) + var(--connector)));
-        width: var(--connector);
-        height: 1px;
-        background: var(--line);
+        top: -2.5px;
+        left: 0;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 0 0 0 3px rgba(117, 83, 47, 0.16);
+        opacity: 0;
+        /* Every wire shares one cycle and takes its own turn in it. */
+        animation: packet calc(var(--count) * 1.3s) linear calc(var(--leg) * 1.3s) infinite;
+    }
+
+    @keyframes packet {
+        0% { left: 0; opacity: 0; }
+        4% { opacity: 1; }
+        29% { opacity: 1; }
+        33%, 100% { left: calc(100% - 6px); opacity: 0; }
     }
 
     .index {
@@ -106,6 +128,28 @@ const { steps, large = false } = Astro.props
             padding: 16px 0 16px 16px;
         }
 
-        li + li::before { content: none; }
+        .wire { display: none; }
+
+        /* The rule on the left is the wire here. */
+        ol { position: relative; }
+
+        ol::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -2.5px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 0 3px rgba(117, 83, 47, 0.16);
+            animation: descend 4.5s var(--breathe) infinite;
+        }
+
+        @keyframes descend {
+            0% { top: 0; opacity: 0; }
+            10%, 90% { opacity: 1; }
+            100% { top: calc(100% - 6px); opacity: 0; }
+        }
     }
 </style>
