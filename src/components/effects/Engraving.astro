@@ -1,0 +1,34 @@
+---
+/** A slowly turning 3D object drawn in engraved lines. Fills its parent unless it is given a size in CSS. */
+import type { Shape } from "../../scripts/engraving-shapes"
+
+interface Props {
+    shape: Shape
+    /** Line and fill colours as #rrggbb. */
+    ink?: string
+    paper?: string
+    /** Draws light on dark: lines gather where the object is lit instead of in its shadows. */
+    glow?: boolean
+    /** Distance between lines in pixels. */
+    spacing?: number
+    class?: string
+}
+const { shape, ink, paper, glow, spacing, class: className } = Astro.props
+---
+
+<canvas class:list={["engraving", className]} data-engraving={shape} data-ink={ink} data-paper={paper} data-glow={glow ? "" : undefined} data-spacing={spacing} aria-hidden="true"></canvas>
+
+<style>
+    .engraving {
+        display: block;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+    }
+
+    .engraving[hidden] { display: none; }
+</style>
+
+<script>
+    import "../../scripts/engraving"
+</script>
