@@ -1,7 +1,16 @@
 ---
-/** Slowly drifting terrain drawn as contour lines, seen at a low angle. Only animates while on screen. */
+/**
+ * Slowly drifting terrain drawn as contour lines, seen at a low angle, with the moon rising behind it.
+ * Signals run along some of the lines. Only animates while on screen.
+ */
+import Engraving from "./Engraving.astro"
+import Stars from "./Stars.astro"
 ---
 
+<div class="sky" aria-hidden="true">
+    <div class="stars"><Stars count={13} seed={3} depth={0.5} /></div>
+    <div class="moon"><Engraving shape="moon" ink="#e0cfb1" paper="#202620" glow spacing={3.6} /></div>
+</div>
 <canvas data-signal-mesh aria-hidden="true"></canvas>
 
 <style>
@@ -10,6 +19,21 @@
         inset: 0;
         width: 100%;
         height: 100%;
+    }
+
+    .sky {
+        position: absolute;
+        inset: 0;
+        color: var(--desk);
+    }
+
+    .moon {
+        position: absolute;
+        top: 7%;
+        left: 50%;
+        width: min(62%, 300px);
+        aspect-ratio: 1;
+        transform: translateX(-38%);
     }
 </style>
 
@@ -41,8 +65,8 @@
         if (!context) return
         const { width: w, height: h } = canvas
         const unit = w / 650
+        context.clearRect(0, 0, w, h)
         context.fillStyle = BACKGROUND
-        context.fillRect(0, 0, w, h)
         context.lineWidth = 2.8 * unit
         context.lineJoin = "round"
         for (let row = 0; row < ROWS; row++) {
@@ -69,6 +93,21 @@
             trace()
             context.strokeStyle = `rgba(${LINE}, ${0.74 - (row / ROWS) * 0.14})`
             context.stroke()
+            if (row % 4 !== 2) continue
+            // A short bright stretch of the line, fading behind the head of the signal.
+            const head = ((time * (0.9 + (row % 3) * 0.35) + row * 0.37) % 1.4) * COLUMNS
+            for (let step = 0; step < 9; step++) {
+                const from = points[Math.floor(head) - step - 1]
+                const to = points[Math.floor(head) - step]
+                if (!from || !to) continue
+                context.beginPath()
+                context.moveTo(...from)
+                context.lineTo(...to)
+                context.strokeStyle = `rgba(247, 243, 233, ${0.95 - step * 0.1})`
+                context.lineWidth = 4.4 * unit
+                context.stroke()
+            }
+            context.lineWidth = 2.8 * unit
         }
     }
 
