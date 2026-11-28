@@ -1,0 +1,27 @@
+---
+/** Engraved cloud banks drifting at different speeds. Fills its parent. */
+interface Props {
+    /** Line and fill colours as #rrggbb. */
+    ink?: string
+    paper?: string
+    /** Height of the tallest bank as a share of the canvas. */
+    rise?: number
+    class?: string
+}
+const { ink = "#202620", paper = "#f7f3e9", rise = 0.62, class: className } = Astro.props
+---
+
+<canvas class:list={["engraved-clouds", className]} data-engraving="clouds" data-ink={ink} data-paper={paper} data-rise={rise} aria-hidden="true"></canvas>
+
+<style>
+    .engraved-clouds {
+        display: block;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+    }
+</style>
+
+<script>
+    import "../../scripts/engraving"
+</script>

@@ -1,6 +1,9 @@
 ---
 import Cloudify from "../framer/Cloudify"
 import TypewriterRoles from "../framer/TypewriterRoles"
+import EngravedClouds from "../effects/EngravedClouds.astro"
+import Engraving from "../effects/Engraving.astro"
+import Stars from "../effects/Stars.astro"
 import cloudFar from "../../assets/clouds/cloud-far.png"
 import cloudBank from "../../assets/clouds/cloud-bank.png"
 import cloudWisp from "../../assets/clouds/cloud-wisp.png"
@@ -55,6 +58,9 @@ const clouds = [
     </div>
 
     <div class="layer" aria-hidden="true">
+        <div class="stars"><Stars count={16} seed={11} /></div>
+        <div class="planet" data-parallax="78"><Engraving shape="saturn" spacing={4} /></div>
+        <div class="etched" data-parallax="90"><EngravedClouds /></div>
         {
             clouds.map(({ name, speed, props }) => (
                 <div class:list={["cloud", name]} data-parallax={speed}>
@@ -178,6 +184,30 @@ const clouds = [
         right: -80px;
         left: -80px;
         will-change: transform;
+    }
+
+    .stars {
+        position: absolute;
+        inset: 24px 9% auto 32%;
+        height: 330px;
+        color: var(--accent);
+    }
+
+    .planet {
+        position: absolute;
+        top: 12px;
+        left: 50%;
+        width: 380px;
+        height: 380px;
+    }
+
+    .etched {
+        position: absolute;
+        right: 0;
+        bottom: 300px;
+        left: 0;
+        height: 440px;
+        opacity: 0.85;
     }
 
     .far { bottom: 407px; height: 45%; opacity: 0.26; filter: sepia(0.4); }
@@ -333,6 +363,17 @@ const clouds = [
             left: -140px;
         }
 
+        .stars { inset: 186px 34% auto 3%; height: 110px; }
+
+        .planet {
+            top: 150px;
+            left: 17%;
+            width: 190px;
+            height: 190px;
+        }
+
+        .etched { top: 250px; bottom: auto; height: 230px; }
+
         .far { top: 124px; height: 300px; }
         .bank { top: 196px; height: 330px; }
         .light { top: 173px; height: 310px; }
@@ -350,7 +391,7 @@ const clouds = [
         .wordmark { gap: 4px; }
         .quote { width: 100%; }
 
-        .wordmark p { line-height: 0.85; }
+        .wordmark p { font-size: min(160px, 36vw); line-height: 0.85; }
         .wordmark p:last-child { font-size: 64px; }
 
         /* The nav fills the right-hand side here, so the locale sits opposite it. */
