@@ -1,0 +1,83 @@
+---
+/** Night sky behind the cover screen: a moon, a comet, a ringed planet and a bank of engraved clouds. */
+import Comet from "../effects/Comet.astro"
+import EngravedClouds from "../effects/EngravedClouds.astro"
+import Engraving from "../effects/Engraving.astro"
+import Stars from "../effects/Stars.astro"
+
+const night = { ink: "#deccb0", paper: "#202620" }
+---
+
+<div class="scene">
+    <div class="stars"><Stars count={34} seed={5} depth={0.72} /></div>
+    <div class="comet"><Comet /></div>
+    <div class="moon"><Engraving shape="moon" glow spacing={4} {...night} /></div>
+    <div class="planet"><Engraving shape="saturn" glow spacing={4} {...night} /></div>
+    <div class="clouds"><EngravedClouds {...night} rise={0.7} /></div>
+</div>
+
+<style>
+    .scene {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        color: var(--desk);
+    }
+
+    .stars {
+        position: absolute;
+        inset: 0;
+        opacity: 0.75;
+    }
+
+    .comet {
+        position: absolute;
+        top: 9%;
+        left: 30%;
+        width: min(300px, 40vw);
+    }
+
+    .moon {
+        position: absolute;
+        top: 15%;
+        left: -90px;
+        width: 400px;
+        height: 400px;
+    }
+
+    .planet {
+        position: absolute;
+        top: 6%;
+        right: -40px;
+        width: 430px;
+        height: 430px;
+    }
+
+    .clouds {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        height: 42%;
+        opacity: 0.5;
+        mask-image: linear-gradient(to bottom, #000 45%, rgba(0, 0, 0, 0.25) 100%);
+    }
+
+    @media (max-width: 1199.98px) {
+        .moon {
+            top: 7%;
+            left: -70px;
+            width: 220px;
+            height: 220px;
+        }
+
+        .planet {
+            top: 13%;
+            right: -46px;
+            width: 210px;
+            height: 210px;
+        }
+
+        .clouds { height: 34%; }
+    }
+</style>

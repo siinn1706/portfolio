@@ -1,7 +1,10 @@
 ---
 import Cloudify from "../framer/Cloudify"
 import { EngravedCloud, OrnateInitial, PixelMascot } from "../framer/Ornaments"
+import EngravedClouds from "../effects/EngravedClouds.astro"
+import Engraving from "../effects/Engraving.astro"
 import Mist from "../effects/Mist.astro"
+import Stars from "../effects/Stars.astro"
 import cloudBank from "../../assets/clouds/cloud-bank.png"
 import { cloudDefaults } from "../../data/effects"
 import { site } from "../../data/site"
@@ -9,7 +12,10 @@ import { to } from "../../lib/paths"
 ---
 
 <footer>
+    <div class="stars" aria-hidden="true"><Stars count={26} seed={19} /></div>
+    <div class="moon" data-parallax="86" aria-hidden="true"><Engraving shape="moon" ink="#deccb0" paper="#202620" glow spacing={4.4} /></div>
     <Mist />
+    <div class="etched" data-parallax="95" aria-hidden="true"><EngravedClouds ink="#deccb0" paper="#202620" rise={0.7} /></div>
     <div class="cloud" data-parallax="92" aria-hidden="true">
         <Cloudify client:visible {...cloudDefaults} image={cloudBank.src} thickness={24} cloudiness={60} darkClouds={false} />
     </div>
@@ -61,6 +67,32 @@ import { to } from "../../lib/paths"
         overflow: clip;
         background: var(--ink);
         color: var(--paper);
+    }
+
+    .stars {
+        position: absolute;
+        inset: 40px 40px auto 24%;
+        height: 62%;
+        color: var(--desk);
+        opacity: 0.7;
+    }
+
+    .moon {
+        position: absolute;
+        top: 24px;
+        left: 52%;
+        width: 400px;
+        height: 400px;
+    }
+
+    .etched {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        height: 420px;
+        opacity: 0.34;
+        pointer-events: none;
     }
 
     .cloud {
@@ -283,6 +315,15 @@ import { to } from "../../lib/paths"
             padding: 48px 20px 12px;
         }
 
+        .moon {
+            top: -56px;
+            right: -64px;
+            left: auto;
+            width: 210px;
+            height: 210px;
+        }
+
+        .etched { height: 220px; }
         .cloud { bottom: -30px; height: 300px; }
 
         .top {

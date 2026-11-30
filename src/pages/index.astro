@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro"
 import SessionPreloader from "../components/framer/SessionPreloader"
 import { FloatingNav } from "../components/framer/ProjectMedia"
+import CoverScene from "../components/home/CoverScene.astro"
 import Hero from "../components/home/Hero.astro"
 import Manifesto from "../components/home/Manifesto.astro"
 import Ladder from "../components/home/Ladder.astro"
@@ -36,7 +37,9 @@ import { homeUrl } from "../lib/paths"
             buttonFont={{ fontFamily: "var(--sans)", fontWeight: 400, fontSize: 13, lineHeight: "1em", letterSpacing: "0.2em" }}
             showCloud
             canvasPreview={false}
-        />
+        >
+            <CoverScene />
+        </SessionPreloader>
         <noscript><style is:inline>.cover { display: none; }</style></noscript>
     </div>
     <main id="main">

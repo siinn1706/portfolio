@@ -1,4 +1,4 @@
-import { memo, useEffect, useId, useRef, useState, type CSSProperties } from "react"
+import { memo, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react"
 import { addPropertyControls, ControlType, RenderTarget } from "framer"
 
 type Phase = "loading" | "ready" | "leaving" | "done"
@@ -15,6 +15,8 @@ interface Props {
     buttonFont: CSSProperties
     showCloud: boolean
     canvasPreview: boolean
+    /** Scenery drawn behind the words. It fades out as the cover parts. */
+    children?: ReactNode
     style?: CSSProperties
 }
 
@@ -339,6 +341,19 @@ export default function SessionPreloader(props: Props) {
                     }}
                 >
                     <CoverSmoke color={foreground} drift={!isCanvas} />
+                </div>
+            ) : null}
+            {props.children ? (
+                <div
+                    aria-hidden="true"
+                    style={{
+                        position: "absolute",
+                        inset: 0,
+                        pointerEvents: "none",
+                        ...fade(!leaving, T.split * 0.6, T.seamAt + T.seam, EASE_IN_OUT),
+                    }}
+                >
+                    {props.children}
                 </div>
             ) : null}
             <div

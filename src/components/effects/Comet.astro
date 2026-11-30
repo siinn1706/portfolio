@@ -1,0 +1,32 @@
+---
+/** An engraved comet pointing down and to the left. Its tail is a fan of strokes of uneven length. */
+const strokes = Array.from({ length: 15 }, (_, i) => {
+    const across = (i - 7) / 7
+    const length = 250 - Math.abs(across) * 90 - ((i * 53) % 37) * 1.7
+    return {
+        from: [30 + Math.abs(across) * 4, 110 + across * 7],
+        bend: [30 + length * 0.5, 110 + across * 15 - length * 0.16],
+        to: [30 + length, 110 + across * 30 - length * 0.36],
+        width: 1.5 - Math.abs(across) * 0.8,
+        dash: i % 3 === 1 ? `${length * 0.5} 7 ${length * 0.2} 11 200` : undefined,
+    }
+})
+---
+
+<svg viewBox="0 0 300 140" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">
+    {strokes.map(({ from, bend, to, width, dash }) => <path d={`M${from.join(" ")}Q${bend.join(" ")} ${to.join(" ")}`} stroke-width={width} stroke-dasharray={dash} opacity={0.35 + width * 0.35} />)}
+    <circle cx="27" cy="110" r="9.5" fill="currentColor" stroke="none"></circle>
+    <path d="M14 104a15 15 0 0 0 1 14M9 100a22 22 0 0 0 1 21" stroke-width="1"></path>
+</svg>
+
+<style>
+    svg {
+        width: 100%;
+        animation: glide 9s var(--breathe) infinite alternate;
+    }
+
+    @keyframes glide {
+        from { transform: translate(14px, -6px); }
+        to { transform: translate(-14px, 6px); }
+    }
+</style>
