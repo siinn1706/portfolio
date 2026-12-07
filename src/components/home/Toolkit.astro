@@ -1,13 +1,14 @@
 ---
+import Engraving from "../effects/Engraving.astro"
 import Icon from "../Icon.astro"
 
 const groups = [
-    { icon: "cloud", name: "Cloud & DevOps", items: "AWS (EC2, VPC, CLI), Docker, Kubernetes, GitHub Actions, Linux, Bash, Nginx" },
-    { icon: "brain", name: "MLOps & AI", items: "LLMs (Qwen, Llama), RAG, LangChain, LlamaIndex, Ollama, MLflow, DVC, Hugging Face" },
-    { icon: "terminal", name: "Programming", items: "Python, TypeScript, Kotlin, SQL; FastAPI, Next.js, React" },
-    { icon: "database", name: "Data", items: "PostgreSQL, Redis, Celery, MinIO" },
-    { icon: "shield-check", name: "Networking & Security", items: "TCP/IP, TLS, SSH, Linux hardening (CIS), RBAC, MFA" },
-    { icon: "translate", name: "Languages", items: "Vietnamese (native), English (B2, self-assessed)" },
+    { icon: "cloud", shape: "rocket", name: "Cloud & DevOps", items: "AWS (EC2, VPC, CLI), Docker, Kubernetes, GitHub Actions, Linux, Bash, Nginx" },
+    { icon: "brain", shape: "mind", name: "MLOps & AI", items: "LLMs (Qwen, Llama), RAG, LangChain, LlamaIndex, Ollama, MLflow, DVC, Hugging Face" },
+    { icon: "terminal", shape: "satellite", name: "Programming", items: "Python, TypeScript, Kotlin, SQL; FastAPI, Next.js, React" },
+    { icon: "database", shape: "station", name: "Data", items: "PostgreSQL, Redis, Celery, MinIO" },
+    { icon: "shield-check", shape: "helmet", name: "Networking & Security", items: "TCP/IP, TLS, SSH, Linux hardening (CIS), RBAC, MFA" },
+    { icon: "translate", shape: "record", name: "Languages", items: "Vietnamese (native), English (B2, self-assessed)" },
 ] as const
 ---
 
@@ -15,8 +16,9 @@ const groups = [
     <h2 class="heading" data-text-effect="word">The tools along the <em>path</em>.</h2>
     <div class="groups">
         {
-            groups.map(({ icon, name, items }) => (
-                <div class="group">
+            groups.map(({ icon, shape, name, items }) => (
+                <div class="group" data-appear data-threshold="0.15">
+                    <div class="object"><Engraving shape={shape} /></div>
                     <h3>
                         <Icon name={icon} />
                         {name}
@@ -31,16 +33,22 @@ const groups = [
 <style>
     .groups {
         display: grid;
-        grid-template-columns: repeat(2, minmax(50px, 1fr));
-        gap: 36px 56px;
+        grid-template-columns: repeat(3, minmax(50px, 1fr));
+        gap: 40px 48px;
     }
 
     .group {
         display: flex;
         flex-direction: column;
         gap: 12px;
-        padding-top: 20px;
+        padding-top: 24px;
         box-shadow: inset 0 1px var(--line);
+    }
+
+    .object {
+        width: 220px;
+        height: 220px;
+        margin: 0 0 8px -14px;
     }
 
     h3 {
@@ -61,8 +69,23 @@ const groups = [
 
     @media (max-width: 1199.98px) {
         .groups {
-            grid-template-columns: 1fr;
-            gap: 24px;
+            grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+            gap: 24px 32px;
+        }
+
+        /* The object moves beside the text. */
+        .group {
+            display: grid;
+            grid-template-columns: 108px 1fr;
+            align-content: start;
+            gap: 8px 16px;
+        }
+
+        .object {
+            grid-row: 1 / 3;
+            width: 108px;
+            height: 108px;
+            margin: 0;
         }
     }
 </style>
