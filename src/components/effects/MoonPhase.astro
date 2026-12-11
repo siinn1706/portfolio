@@ -1,0 +1,30 @@
+---
+/** A small moon, lit from the right by the given share between 0 (new) and 1 (full). */
+interface Props {
+    lit: number
+}
+const { lit } = Astro.props
+// The terminator is half an ellipse. It bulges to the right before the first quarter and to the left after it.
+const width = Math.abs(1 - 2 * lit) * 7
+---
+
+<svg viewBox="-9 -9 18 18" aria-hidden="true">
+    <circle r="7"></circle>
+    {lit > 0 && <path d={`M0-7A7 7 0 0 1 0 7A${width.toFixed(2)} 7 0 0 ${lit < 0.5 ? 0 : 1} 0-7Z`} />}
+</svg>
+
+<style>
+    svg {
+        display: block;
+        width: 18px;
+        height: 18px;
+    }
+
+    circle {
+        fill: var(--moon-dark, var(--paper));
+        stroke: currentColor;
+        stroke-width: 1;
+    }
+
+    path { fill: currentColor; }
+</style>

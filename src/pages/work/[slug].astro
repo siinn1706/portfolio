@@ -1,6 +1,8 @@
 ---
 import { getImage } from "astro:assets"
 import Base from "../../layouts/Base.astro"
+import Engraving from "../../components/effects/Engraving.astro"
+import Stars from "../../components/effects/Stars.astro"
 import Icon from "../../components/Icon.astro"
 import RollingArrowLink from "../../components/RollingArrowLink.astro"
 import Architecture from "../../components/work/Architecture.astro"
@@ -44,6 +46,12 @@ const facts = [
                     <a class="arrow-link" href={to("/#work")}>All work <Icon name="arrow-up-right" size={14} /></a>
                     <p class="label">{project.kind}</p>
                 </div>
+                {project.emblem && (
+                    <div class="emblem" aria-hidden="true">
+                        <Stars count={6} seed={project.slug.length} depth={0.5} />
+                        <Engraving shape={project.emblem} spacing={4} />
+                    </div>
+                )}
                 <div class="title">
                     <h1 data-text-effect="character" data-trigger="mount" style="--from-y: 48px; --from-blur: 8px; --time: 1s; --stagger: 0.03s; --delay: 0.1s">{project.title}</h1>
                     <p class="tagline" data-text-effect="word">{project.tagline}</p>
@@ -164,7 +172,18 @@ const facts = [
     }
 
     header { padding: 40px 40px 64px; }
-    header .inner { gap: 48px; }
+    header .inner { position: relative; gap: 48px; }
+
+    .emblem {
+        position: absolute;
+        top: 18px;
+        right: -12px;
+        width: 276px;
+        height: 276px;
+        color: var(--accent);
+    }
+
+    .title { position: relative; padding-top: 72px; }
 
     .top {
         display: flex;
@@ -380,6 +399,15 @@ const facts = [
     @media (max-width: 1199.98px) {
         header { padding: 24px 20px 40px; }
         header .inner { gap: 32px; }
+
+        .emblem {
+            top: 24px;
+            right: -6px;
+            width: 150px;
+            height: 150px;
+        }
+
+        .title { padding-top: 96px; }
         /* Keeps the longest word, "Management", inside narrow phones. */
         h1 { font-size: min(64px, 15.2vw); }
         .tagline { font-size: 26px; }

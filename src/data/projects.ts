@@ -1,4 +1,5 @@
 import type { ImageMetadata } from "astro"
+import type { Shape } from "../scripts/engraving-shapes"
 import data from "./projects.json"
 import { to } from "../lib/paths"
 
@@ -10,8 +11,17 @@ export function asset(path: string): ImageMetadata {
     return file.default
 }
 
+/** Engraved object that stands for each project, the same one as on its timeline entry. */
+const emblems: Record<string, Shape> = {
+    "kubernetes-rca": "telescope",
+    healthos: "heart",
+    "aws-cloud-labs": "cloud",
+    warehouse: "crates",
+}
+
 export const projects = data.map((project) => ({
     ...project,
+    emblem: emblems[project.slug],
     href: to(`/work/${project.slug}`),
     film: project.film && to(project.film as `/${string}`),
     poster: { ...project.poster, image: asset(project.poster.image) },
