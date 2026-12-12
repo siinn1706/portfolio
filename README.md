@@ -32,4 +32,6 @@ Every push to `main` builds the site and publishes it to GitHub Pages (`.github/
 - Links and CV: `src/data/site.ts`, `public/`
 - Colours, fonts, shared styles: `src/styles`
 - Scroll and text effects: `src/scripts/effects.ts`
+- Engraved objects (planets, rocket, telescope…): `src/scripts/engraving-shapes.ts`, placed with `<Engraving shape="…" />`
+- Engraved clouds: `src/scripts/engraved-clouds.ts`, placed with `<EngravedClouds />`
 - Original Framer code components: `src/components/framer`, running on the small stand-in in `src/lib/framer.ts`

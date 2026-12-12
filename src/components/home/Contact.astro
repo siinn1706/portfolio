@@ -1,4 +1,6 @@
 ---
+import Engraving from "../effects/Engraving.astro"
+import Stars from "../effects/Stars.astro"
 import { site } from "../../data/site"
 
 // Web3Forms access keys are public by design: they only allow sending to the inbox they were issued for.
@@ -7,6 +9,11 @@ const endpoint = accessKey ? "https://api.web3forms.com/submit" : undefined
 ---
 
 <section id="contact" class="section">
+    <div class="flight" aria-hidden="true">
+        <Stars count={9} seed={23} depth={0.9} />
+        <svg viewBox="0 0 560 420" fill="none"><path d="M4 404C120 408 214 372 236 304S168 206 132 250s26 104 120 70 128-96 148-146" /></svg>
+        <div class="plane"><Engraving shape="plane" spacing={4} /></div>
+    </div>
     <h2 data-text-effect="word">Interested in<br />working <em>together?</em></h2>
     <form method="post" action={endpoint} data-contact-form data-endpoint={endpoint}>
         <input type="hidden" name="access_key" value={accessKey} />
@@ -43,6 +50,50 @@ const endpoint = accessKey ? "https://api.web3forms.com/submit" : undefined
 
 <style>
     .section { gap: 64px; }
+
+    .section > .flight {
+        position: absolute;
+        top: 96px;
+        right: max(40px, calc(50% - 880px));
+        width: min(560px, 36%);
+        aspect-ratio: 4 / 3;
+        color: var(--accent);
+        pointer-events: none;
+    }
+
+    .flight > svg { width: 100%; }
+
+    .flight > svg path {
+        stroke: var(--accent);
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-dasharray: 1 9;
+        animation: trail 1.6s linear infinite;
+    }
+
+    @keyframes trail {
+        to { stroke-dashoffset: -20; }
+    }
+
+    .plane {
+        position: absolute;
+        top: -2%;
+        right: -4%;
+        width: 52%;
+        aspect-ratio: 1;
+        rotate: -24deg;
+    }
+
+    /* Once the message is out, the plane takes off and a new one glides in. */
+    .section:has([data-state="sent"]) .plane { animation: take-off 2.6s var(--in-out); }
+
+    @keyframes take-off {
+        0% { transform: none; opacity: 1; }
+        12% { transform: translate(-16px, 0); }
+        48% { transform: translate(560px, -60px) scale(0.5); opacity: 0; }
+        49% { transform: translate(-260px, 40px) scale(0.7); opacity: 0; }
+        100% { transform: none; opacity: 1; }
+    }
 
     h2 {
         font-size: 120px;
@@ -157,6 +208,13 @@ const endpoint = accessKey ? "https://api.web3forms.com/submit" : undefined
 
     @media (max-width: 1199.98px) {
         .section { gap: 28px; }
+
+        .section > .flight {
+            top: 36px;
+            right: 8px;
+            width: 170px;
+        }
+
         h2 { font-size: 44px; }
         label { width: 100%; }
         .organization { width: 220px; }
