@@ -1,0 +1,94 @@
+---
+/** Slowly drifting terrain drawn as contour lines, seen at a low angle. Only animates while on screen. */
+---
+
+<canvas data-signal-mesh aria-hidden="true"></canvas>
+
+<style>
+    canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+    }
+</style>
+
+<script>
+    const BACKGROUND = "#202620"
+    const LINE = "224, 207, 177"
+    const ROWS = 30
+    const COLUMNS = 72
+    const SPEED = 0.05
+
+    const hash = (x: number, z: number) => {
+        const s = Math.sin(x * 127.1 + z * 311.7 + 420) * 43758.5453
+        return s - Math.floor(s)
+    }
+    const smooth = (t: number) => t * t * t * (t * (t * 6 - 15) + 10)
+    const noise = (x: number, z: number) => {
+        const xi = Math.floor(x)
+        const zi = Math.floor(z)
+        const u = smooth(x - xi)
+        const v = smooth(z - zi)
+        const near = hash(xi, zi) * (1 - u) + hash(xi + 1, zi) * u
+        const far = hash(xi, zi + 1) * (1 - u) + hash(xi + 1, zi + 1) * u
+        return near * (1 - v) + far * v - 0.5
+    }
+    const height = (x: number, z: number) => noise(x * 1.15, z * 1.05 + 3.4) * 0.95 + noise(x * 2.3 + 9, z * 2.1) * 0.14
+
+    function draw(canvas: HTMLCanvasElement, time: number) {
+        const context = canvas.getContext("2d")
+        if (!context) return
+        const { width: w, height: h } = canvas
+        const unit = w / 650
+        context.fillStyle = BACKGROUND
+        context.fillRect(0, 0, w, h)
+        context.lineWidth = 2.8 * unit
+        context.lineJoin = "round"
+        for (let row = 0; row < ROWS; row++) {
+            // Rows run from the horizon towards the viewer, evenly spaced in depth.
+            const depth = 5 - (row / (ROWS - 1)) * 4.1
+            const scale = 1 / depth
+            const points: [number, number][] = []
+            for (let column = 0; column <= COLUMNS; column++) {
+                const sx = column / COLUMNS
+                const x = (sx - 0.5) * depth * 0.95
+                const y = height(x + time, depth)
+                points.push([sx * w, h * 0.32 + (0.95 - y) * scale * h * 0.6])
+            }
+            const trace = () => {
+                context.beginPath()
+                points.forEach(([x, y], i) => (i ? context.lineTo(x, y) : context.moveTo(x, y)))
+            }
+            // Nearer ground hides what lies behind it.
+            trace()
+            context.lineTo(w, h)
+            context.lineTo(0, h)
+            context.closePath()
+            context.fill()
+            trace()
+            context.strokeStyle = `rgba(${LINE}, ${0.74 - (row / ROWS) * 0.14})`
+            context.stroke()
+        }
+    }
+
+    document.querySelectorAll<HTMLCanvasElement>("[data-signal-mesh]").forEach((canvas) => {
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches
+        let frame = 0
+        const tick = (now: number) => {
+            draw(canvas, (now / 1000) * SPEED)
+            frame = requestAnimationFrame(tick)
+        }
+        new ResizeObserver(([entry]) => {
+            const ratio = Math.min(devicePixelRatio, 2)
+            canvas.width = Math.round(entry.contentRect.width * ratio)
+            canvas.height = Math.round(entry.contentRect.height * ratio)
+            draw(canvas, (performance.now() / 1000) * SPEED)
+        }).observe(canvas)
+        if (still) return
+        new IntersectionObserver(([entry]) => {
+            cancelAnimationFrame(frame)
+            if (entry.isIntersecting) frame = requestAnimationFrame(tick)
+        }).observe(canvas)
+    })
+</script>

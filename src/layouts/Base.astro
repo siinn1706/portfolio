@@ -1,0 +1,53 @@
+---
+import "../styles/global.css"
+
+interface Props {
+    title: string
+    description: string
+    image?: string
+    noindex?: boolean
+    jsonLd?: Record<string, unknown>
+}
+const { title, description, image = "/og-image.jpg", noindex = false, jsonLd } = Astro.props
+const canonical = new URL(Astro.url.pathname.replace(/(.)\/$/, "$1"), Astro.site)
+const imageUrl = new URL(image, Astro.site)
+---
+
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width" />
+        <title>{title}</title>
+        <meta name="description" content={description} />
+        <meta name="robots" content={noindex ? "noindex" : "max-image-preview:large"} />
+        <link rel="canonical" href={canonical} />
+        <link rel="icon" href="/favicon.png" type="image/png" />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content={canonical} />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:image" content={imageUrl} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={description} />
+        <meta name="twitter:image" content={imageUrl} />
+        <link rel="preload" href="/fonts/alegreya-sans-400-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="preload" href="/fonts/cinzel-600-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
+        <script is:inline>
+            if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion")
+            try {
+                if (sessionStorage.getItem("siinn_cover_seen") === "1") document.documentElement.classList.add("cover-seen")
+            } catch {}
+        </script>
+        {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")} />}
+        <slot name="head" />
+    </head>
+    <body>
+        <a class="skip-link" href="#main">Skip to content</a>
+        <slot />
+        <script>
+            import "../scripts/effects"
+        </script>
+    </body>
+</html>

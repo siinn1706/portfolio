@@ -1,17 +1,12 @@
 {
   "extends": "astro/tsconfigs/strict",
-  "include": [
-    ".astro/types.d.ts",
-    "src/**/*",
-    "tests/**/*",
-    "playwright.config.ts"
-  ],
-  "exclude": [
-    "dist",
-    "node_modules",
-    "plans",
-    "engineer",
-    "portfolio-research-kit",
-    ".agents"
-  ]
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist"],
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "react",
+    "paths": {
+      "framer": ["./src/lib/framer.ts"]
+    }
+  }
 }

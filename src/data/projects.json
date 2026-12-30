@@ -1,0 +1,233 @@
+[
+  {
+    "slug": "kubernetes-rca",
+    "title": "Kubernetes RCA",
+    "kind": "Research",
+    "year": "2026",
+    "tagline": "LLM-based root-cause analysis for Kubernetes microservices via telemetry ranking and hybrid RAG.",
+    "role": "Research & MLOps Pipeline Engineer",
+    "team": "Research project",
+    "stack": "Python · RAG (BM25 + Embeddings) · Open-Weight LLMs · Kubernetes · Docker · DVC · MLflow · GitHub Actions",
+    "seoDescription": "AIOps pipeline combining microservice telemetry, hybrid BM25 + embeddings RAG, open-weight LLMs, Kubernetes chaos testing, DVC, and MLflow tracking.",
+    "poster": {
+      "image": "posters/kubernetes-rca.webp",
+      "alt": "Editorial overview card for Kubernetes Microservices Root-Cause Analysis showing the 4-stage pipeline from telemetry ingestion through service ranking and hybrid RAG to open-weight LLM diagnosis"
+    },
+    "repos": [],
+    "film": null,
+    "overview": "An AIOps pipeline that ingests microservice telemetry (metrics, logs, and traces), ranks suspicious services, retrieves historical incidents and runbooks with hybrid search (BM25 + embeddings), and uses an open-weight LLM to identify the faulty service, explain why, and suggest a remediation.",
+    "myPart": "Designed and built the telemetry ingestion, hybrid retrieval, Dockerized model-serving API, and end-to-end Kubernetes demo with chaos fault injection. Ran GPU experiments on Kaggle and tracked datasets, artifacts, and runs with DVC, MLflow, and GitHub Actions.",
+    "highlights": [
+      {
+        "heading": "Multi-Modal Telemetry & Ranking",
+        "detail": "Ingests Kubernetes microservice metrics, logs, and traces to score and rank suspicious candidate services before LLM reasoning."
+      },
+      {
+        "heading": "Hybrid Runbook Retrieval (RAG)",
+        "detail": "Combines lexical BM25 with dense vector embeddings to ground open-weight LLM root-cause explanations and remediation steps in historical incidents."
+      },
+      {
+        "heading": "Reproducible MLOps & Chaos Demo",
+        "detail": "Packaged the model as a Dockerized API, demoed end to end on Kubernetes with chaos fault injection, and tracked datasets and runs with DVC, MLflow, and GitHub Actions."
+      }
+    ],
+    "gallerySubtitle": null,
+    "gallery": []
+  },
+  {
+    "slug": "healthos",
+    "title": "HealthOS",
+    "kind": "Product",
+    "year": "Feb – Dec 2026",
+    "tagline": "A virtual personal doctor platform deployed and trialed by UIT student testers.",
+    "role": "End-to-End Developer (Frontend, Backend, Infra & AI)",
+    "team": "4 students (Lead contributor)",
+    "stack": "Next.js · FastAPI · PostgreSQL · Redis · Celery · MinIO · YOLO · Kotlin · Jetpack Compose · Docker Compose",
+    "seoDescription": "Deployed personal health platform used by UIT students: Next.js BFF, FastAPI, PostgreSQL, Redis/Celery, YOLO meal AI, Docker, and Kotlin Android.",
+    "poster": {
+      "image": "posters/healthos.webp",
+      "alt": "HealthOS film poster"
+    },
+    "repos": [
+      {
+        "label": "Web & Backend Source",
+        "href": "https://github.com/siinn1706/NT208_HealthOS"
+      },
+      {
+        "label": "Android App (Kotlin)",
+        "href": "https://github.com/siinn1706/NT118"
+      }
+    ],
+    "film": "/media/healthos-film.mp4",
+    "overview": "A full-stack personal health platform deployed for UIT student testers in Vietnamese and English. Vitals, meal-photo nutrition analysis, medications, appointments, and risk estimates run across a Next.js BFF, FastAPI core, asynchronous AI workers, and a native Android client built in Kotlin and Jetpack Compose.",
+    "myPart": "Developed the platform end to end across frontend, backend, infrastructure, and AI, writing the most code in a 4-person team. Deployed the containerized stack with Docker Compose and received positive feedback from UIT student testers.",
+    "highlights": [
+      {
+        "heading": "Next.js BFF & Security Boundary",
+        "detail": "179 route handlers isolate the FastAPI core behind MFA, role-based access control, rate limiting, and real-time WebSocket chat."
+      },
+      {
+        "heading": "Async AI & Background Jobs",
+        "detail": "Redis and Celery workers run YOLO meal-photo analysis and notifications off the request path, backed by PostgreSQL and MinIO under Docker Compose."
+      },
+      {
+        "heading": "Verified Full-Stack & Native Android",
+        "detail": "50 bilingual web routes and 91 backend test files paired with a native Android client built in Kotlin and Jetpack Compose."
+      }
+    ],
+    "gallerySubtitle": "Walkthrough screens · deployed for UIT student testers",
+    "gallery": [
+      {
+        "image": "gallery/healthos/dashboard.webp",
+        "alt": "HealthOS dashboard showing personal vitals, meal summary, and health alerts in a unified interface",
+        "caption": "Dashboard: vitals, meals and alerts on one screen."
+      },
+      {
+        "image": "gallery/healthos/trends.webp",
+        "alt": "HealthOS reports view plotting longitudinal health trends and metrics over time",
+        "caption": "Reports: trends to read back over time."
+      },
+      {
+        "image": "gallery/healthos/risk.webp",
+        "alt": "HealthOS health risk assessment panel displaying risk estimates and contributing factors",
+        "caption": "Risk: estimates with the factors behind them."
+      },
+      {
+        "image": "gallery/healthos/meals.webp",
+        "alt": "HealthOS meal nutrition diary interface with YOLO meal-photo food analysis and calorie breakdown",
+        "caption": "Meals: a nutrition diary with YOLO photo analysis."
+      },
+      {
+        "image": "gallery/healthos/medications.webp",
+        "alt": "HealthOS medications tracker listing active prescriptions and daily dosage schedules",
+        "caption": "Medications: today's doses and active schedules."
+      },
+      {
+        "image": "gallery/healthos/appointments.webp",
+        "alt": "HealthOS visit history screen showing past consultations and upcoming clinical appointments",
+        "caption": "Visit history: past and upcoming appointments."
+      },
+      {
+        "image": "gallery/healthos/health.webp",
+        "alt": "HealthOS vitals and connected devices screen comparing biomarker readings across time intervals",
+        "caption": "Vitals and devices: readings compared over time."
+      },
+      {
+        "image": "gallery/healthos/home.webp",
+        "alt": "HealthOS bilingual public landing page welcoming users to the virtual personal doctor platform",
+        "caption": "Public site: bilingual entry page for UIT testers."
+      }
+    ]
+  },
+  {
+    "slug": "aws-cloud-labs",
+    "title": "AWS Cloud Labs",
+    "kind": "Lab",
+    "year": "2026",
+    "tagline": "Scripted AWS infrastructure, bastion-gated subnets, mTLS logging, and Ubuntu CIS hardening.",
+    "role": "Cloud & Linux Infrastructure",
+    "team": "Individual & team labs",
+    "stack": "AWS EC2 · VPC · AWS CLI · Bash · rsyslog (mTLS) · Ubuntu CIS",
+    "seoDescription": "AWS infrastructure automation across cloud labs: EC2, VPC, AWS CLI provisioning, bastion access, rsyslog mTLS, and Ubuntu CIS 28/28 hardening.",
+    "poster": {
+      "image": "posters/aws-cloud-labs.webp",
+      "alt": "Editorial overview card for AWS Cloud Labs summarizing scripted AWS CLI VPC and EC2 provisioning, bastion boundary, mutual-TLS rsyslog logging, and Ubuntu CIS 28/28 hardening"
+    },
+    "repos": [
+      {
+        "label": "Source on GitHub",
+        "href": "https://github.com/siinn1706/NT542"
+      }
+    ],
+    "film": null,
+    "overview": "Hands-on AWS cloud infrastructure and Linux security engineering across multiple labs: scripted EC2, VPC subnet, and security-group provisioning via AWS CLI, private-subnet access through a bastion host, mutual-TLS log forwarding over rsyslog, and automated CIS Benchmark hardening on Ubuntu servers.",
+    "myPart": "Wrote reusable AWS CLI Bash scripts to provision and tear down multi-tier EC2/VPC topologies, configured bastion access and rsyslog over mutual TLS, and automated Ubuntu CIS Benchmark audit and remediation reaching 28/28 controls passed.",
+    "highlights": [
+      {
+        "heading": "Scripted AWS Provisioning",
+        "detail": "Automated creation, tagging, and teardown of EC2 instances, VPC subnets, and security groups using repeatable AWS CLI Bash scripts."
+      },
+      {
+        "heading": "Private Access & mTLS Logging",
+        "detail": "Isolated workload hosts inside private subnets reachable only via a bastion host, forwarding system logs over rsyslog with mutual TLS."
+      },
+      {
+        "heading": "Automated Ubuntu CIS Hardening",
+        "detail": "Built an end-to-end Bash audit and remediation workflow achieving 28/28 CIS Benchmark controls passed with CSV compliance reports."
+      }
+    ],
+    "gallerySubtitle": null,
+    "gallery": []
+  },
+  {
+    "slug": "warehouse",
+    "title": "Warehouse Management",
+    "kind": "Product",
+    "year": "Oct 2025 – Mar 2026",
+    "tagline": "FIFO cost-of-goods integrity, multi-layer auth, and real-time stock updates.",
+    "role": "Full-stack Developer",
+    "team": "4 students",
+    "stack": "React · Tauri · TypeScript · FastAPI · SQLite · WebSocket",
+    "seoDescription": "Full-stack inventory desktop app built with React, Tauri, FastAPI, and WebSocket featuring FIFO cost-of-goods reports, JWT, email OTP, and passkeys.",
+    "poster": {
+      "image": "posters/warehouse.webp",
+      "alt": "Warehouse film poster"
+    },
+    "repos": [
+      {
+        "label": "Source on GitHub",
+        "href": "https://github.com/siinn1706/NT106_QuanLyKho"
+      }
+    ],
+    "film": "/media/warehouse-film.mp4",
+    "overview": "A cross-platform desktop inventory system built with React, Tauri, and FastAPI for managing items, suppliers, and multiple warehouses. Includes FIFO cost-of-goods reporting, auditable stock vouchers, real-time WebSocket updates, and Excel/PDF exports.",
+    "myPart": "Full-stack developer in a 4-person team, implementing FIFO cost-of-goods reports, real-time stock synchronization over WebSocket, and multi-layer authentication with JWT, email OTP, and passkeys.",
+    "highlights": [
+      {
+        "heading": "Transactional FIFO Cost of Goods",
+        "detail": "Oldest inventory lots leave first at their original purchase cost so profit and valuation remain auditable across multiple warehouses."
+      },
+      {
+        "heading": "Multi-Layer Access Control",
+        "detail": "Sign-in secured with JWT and email OTP, three-level role-based access control, and passkey verification before delete or cancel operations."
+      },
+      {
+        "heading": "Real-Time Stock Sync",
+        "detail": "Live inventory updates and team collaboration over WebSocket alongside an embedded Gemini assistant inside the desktop client."
+      }
+    ],
+    "gallerySubtitle": "Desktop client walkthrough · sample inventory",
+    "gallery": [
+      {
+        "image": "gallery/warehouse/items.webp",
+        "alt": "Warehouse Management System product catalogue listing inventory items, suppliers, and stock levels across warehouses",
+        "caption": "Catalogue: items, suppliers and several warehouses."
+      },
+      {
+        "image": "gallery/warehouse/stock-in.webp",
+        "alt": "Warehouse Management System stock-in voucher screen recording FIFO batch costs and audit trails",
+        "caption": "Stock in: every movement is a voucher with an audit trail."
+      },
+      {
+        "image": "gallery/warehouse/alerts.webp",
+        "alt": "Warehouse Management System inventory alert dashboard highlighting low-stock and overstock warnings",
+        "caption": "Alerts: low and excess inventory thresholds."
+      },
+      {
+        "image": "gallery/warehouse/tracking.webp",
+        "alt": "Warehouse Management System stock movement tracking view showing high-turnover items and activity logs",
+        "caption": "Tracking: high-movement items at a glance."
+      },
+      {
+        "image": "gallery/warehouse/warehouses.webp",
+        "alt": "Warehouse Management System multi-warehouse directory comparing site capacity and stored items",
+        "caption": "Warehouses: multi-site inventory overview."
+      },
+      {
+        "image": "gallery/warehouse/suppliers.webp",
+        "alt": "Warehouse Management System supplier directory displaying vendor records and transaction balances",
+        "caption": "Suppliers: contacts and balances."
+      }
+    ]
+  }
+]

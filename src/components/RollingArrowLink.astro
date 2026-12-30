@@ -1,0 +1,63 @@
+---
+/** Text link whose arrow rolls from the right to the left side on hover while the underline redraws. */
+import Icon from "./Icon.astro"
+
+interface Props {
+    href: string
+}
+const { href } = Astro.props
+const external = !href.startsWith("/") || href.endsWith(".pdf")
+---
+
+<a href={href} target={external ? "_blank" : undefined} rel={external ? "noopener" : undefined}>
+    <span class="arrow before"><Icon name="arrow-right" /></span>
+    <span class="label"><slot /></span>
+    <span class="arrow after"><Icon name="arrow-right" /></span>
+</a>
+
+<style>
+    a {
+        --shift: 36px;
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 16px;
+        color: var(--accent);
+        font: 400 14px/1 "Google Sans Flex", Arial, sans-serif;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+    }
+
+    a::before,
+    a::after {
+        content: "";
+        position: absolute;
+        bottom: -5px;
+        height: 1px;
+        background: currentColor;
+        transition: width 0.4s var(--out);
+    }
+
+    a::before { left: 0; width: 0; }
+    a::after { right: 0; width: 100%; }
+
+    .label,
+    .arrow { transition: transform 0.4s var(--out), opacity 0.4s var(--out); }
+
+    .arrow :global(svg) { width: 20px; height: 15px; }
+
+    .before {
+        position: absolute;
+        left: 0;
+        opacity: 0;
+        transform: scale(0) rotate(-90deg);
+    }
+
+    @media (hover: hover) {
+        a:hover::before { width: 100%; }
+        a:hover::after { width: 0; }
+        a:hover .label { transform: translateX(var(--shift)); }
+        a:hover .before { opacity: 1; transform: none; }
+        a:hover .after { opacity: 0; transform: scale(0) rotate(90deg); }
+    }
+</style>

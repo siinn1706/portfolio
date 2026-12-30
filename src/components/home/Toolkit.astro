@@ -1,0 +1,68 @@
+---
+import Icon from "../Icon.astro"
+
+const groups = [
+    { icon: "cloud", name: "Cloud & DevOps", items: "AWS (EC2, VPC, CLI), Docker, Kubernetes, GitHub Actions, Linux, Bash, Nginx" },
+    { icon: "brain", name: "MLOps & AI", items: "LLMs (Qwen, Llama), RAG, LangChain, LlamaIndex, Ollama, MLflow, DVC, Hugging Face" },
+    { icon: "terminal", name: "Programming", items: "Python, TypeScript, Kotlin, SQL; FastAPI, Next.js, React" },
+    { icon: "database", name: "Data", items: "PostgreSQL, Redis, Celery, MinIO" },
+    { icon: "shield-check", name: "Networking & Security", items: "TCP/IP, TLS, SSH, Linux hardening (CIS), RBAC, MFA" },
+    { icon: "translate", name: "Languages", items: "Vietnamese (native), English (B2, self-assessed)" },
+] as const
+---
+
+<section id="skills" class="section">
+    <h2 class="heading" data-text-effect="word">The tools along the <em>path</em>.</h2>
+    <div class="groups">
+        {
+            groups.map(({ icon, name, items }) => (
+                <div class="group">
+                    <h3>
+                        <Icon name={icon} />
+                        {name}
+                    </h3>
+                    <p>{items}</p>
+                </div>
+            ))
+        }
+    </div>
+</section>
+
+<style>
+    .groups {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(50px, 1fr));
+        gap: 36px 56px;
+    }
+
+    .group {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding-top: 20px;
+        box-shadow: inset 0 1px var(--line);
+    }
+
+    h3 {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--accent);
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+    }
+
+    p {
+        font-size: 19px;
+        line-height: 1.5;
+    }
+
+    @media (max-width: 1199.98px) {
+        .groups {
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+    }
+</style>

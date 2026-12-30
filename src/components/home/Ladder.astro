@@ -1,0 +1,59 @@
+---
+import CollapsingLetterLadder from "../framer/CollapsingLetterLadder"
+
+const reveals = [
+    { kind: "code" as const, lines: "$ traceroute api.healthos.vn\n 1  10.0.0.1      0.42 ms\n 2  *edge-hcm*      3.10 ms", note: "" },
+    { kind: "code" as const, lines: "@app.*get*(\"/patients/{pid}\")\nasync def read(pid: int, db=*Depends*(get_db)):\n    return await db.*get*(Patient, pid)", note: "" },
+    { kind: "code" as const, lines: "hits = *hybrid_rag*(bm25, dense, k=5)\n*mlflow*.log_param(\"retriever\", \"bm25+dense\")\nreturn *diagnose*(metrics, hits)", note: "" },
+    { kind: "plan" as const, lines: "", note: "$ docker compose up\n6 *started*, 0 failed" },
+    { kind: "pet" as const, lines: "", note: "p95 ↑ 3.1σ → *rollback*" },
+]
+---
+
+<section id="ladder" class="section">
+    <h2 data-text-effect="word">I trace the paths<br />behind <em>working systems</em>.</h2>
+    <div class="ladder">
+        <CollapsingLetterLadder
+            client:load
+            words={["Networks", "Backend", "MLOps", "DevOps", "AIOps"]}
+            accentIndex={1}
+            color="var(--ink)"
+            accentColor="var(--accent)"
+            fontSize="clamp(36px, 10.2vw, 140px)"
+            spreadEm={1}
+            stagger={0.35}
+            start={1.05}
+            end={0.4}
+            showSelection
+            cursorLabel="Siinn"
+            selectionColor="var(--focus)"
+            dwellMs={650}
+            reveals={reveals}
+            font={{ fontFamily: "var(--display)", fontWeight: 600, lineHeight: "1em", letterSpacing: "0em" }}
+            labelFont={{ fontFamily: "var(--sans)", fontWeight: 400, fontSize: 10, lineHeight: "1em", letterSpacing: "0em" }}
+            monoFont={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace", fontSize: 13, lineHeight: "1.55em", letterSpacing: "0em" }}
+        />
+    </div>
+</section>
+
+<style>
+    .section {
+        gap: 64px;
+        padding-bottom: 128px;
+    }
+
+    h2 {
+        font-size: 64px;
+        line-height: 1.1;
+        letter-spacing: -0.025em;
+    }
+
+    .ladder { max-width: none; }
+
+    @media (max-width: 1199.98px) {
+        .section {
+            gap: 64px;
+            padding: 64px 20px;
+        }
+    }
+</style>

@@ -1,0 +1,435 @@
+---
+import { getImage } from "astro:assets"
+import Base from "../../layouts/Base.astro"
+import Icon from "../../components/Icon.astro"
+import RollingArrowLink from "../../components/RollingArrowLink.astro"
+import Architecture from "../../components/work/Architecture.astro"
+import Gallery from "../../components/work/Gallery.astro"
+import ProjectFilm, { FloatingNav } from "../../components/framer/ProjectMedia"
+import { architectures } from "../../data/diagrams"
+import { projects, type Project } from "../../data/projects"
+import { caseStudies } from "../../data/structured-data"
+import { site } from "../../data/site"
+
+export function getStaticPaths() {
+    return projects.map((project, i) => ({
+        params: { slug: project.slug },
+        props: { project, previous: projects[i - 1], next: projects[i + 1] },
+    }))
+}
+
+interface Props {
+    project: Project
+    previous?: Project
+    next?: Project
+}
+const { project, previous, next } = Astro.props
+const architecture = architectures[project.slug]
+const poster = await getImage({ src: project.poster.image, width: 1760 })
+const share = await getImage({ src: project.poster.image, width: 1200, format: "jpeg" })
+const facts = [
+    ["Role", project.role],
+    ["Team", project.team],
+    ["Year", project.year],
+    ["Kind", project.kind],
+]
+---
+
+<Base title={`${project.title} — ${site.fullName}`} description={project.seoDescription} image={share.src} jsonLd={caseStudies(Astro.site!.href)}>
+    <main id="main">
+        <header>
+            <div class="inner">
+                <div class="top">
+                    <a class="arrow-link" href="/#work">All work <Icon name="arrow-up-right" size={14} /></a>
+                    <p class="label">{project.kind}</p>
+                </div>
+                <div class="title">
+                    <h1 data-text-effect="character" data-trigger="mount" style="--from-y: 48px; --from-blur: 8px; --time: 1s; --stagger: 0.03s; --delay: 0.1s">{project.title}</h1>
+                    <p class="tagline" data-text-effect="word">{project.tagline}</p>
+                </div>
+                <dl class="facts">
+                    {
+                        facts.map(([name, value]) => (
+                            <div>
+                                <dt class="label">{name}</dt>
+                                <dd>{value}</dd>
+                            </div>
+                        ))
+                    }
+                </dl>
+                <div class="stack">
+                    <dl>
+                        <dt class="label">Stack</dt>
+                        <dd>{project.stack}</dd>
+                    </dl>
+                    <div class="repos">
+                        {project.repos.map(({ label, href }) => <RollingArrowLink href={href}>{label}</RollingArrowLink>)}
+                    </div>
+                </div>
+            </div>
+        </header>
+        {
+            project.film && (
+                <section class="film">
+                    <div data-appear style="--from-y: 28px; --time: 1s">
+                        <ProjectFilm client:visible src={project.film} poster={{ src: poster.src }} mode="Film" autoStart={false} label={project.title} />
+                    </div>
+                </section>
+            )
+        }
+        {architecture && <Architecture {...architecture} />}
+        <section class="story">
+            <div class="inner">
+                <div class="overview">
+                    <h2 class="label">Overview</h2>
+                    <p data-text-effect="word">{project.overview}</p>
+                </div>
+                <div class="part">
+                    <h2 class="label">My part</h2>
+                    <p>{project.myPart}</p>
+                </div>
+            </div>
+        </section>
+        <section class="highlights">
+            <div class="inner">
+                <h2 class="heading" data-text-effect="word">Worth a closer look.</h2>
+                <div class="grid">
+                    {
+                        project.highlights.map(({ heading, detail }) => (
+                            <article data-appear style="--from-y: 28px; --time: 1s">
+                                <h3>{heading}</h3>
+                                <p>{detail}</p>
+                            </article>
+                        ))
+                    }
+                </div>
+            </div>
+        </section>
+        {project.gallery.length > 0 && <Gallery items={project.gallery} subtitle={project.gallerySubtitle} />}
+        <nav class="pager" aria-label="More work">
+            <div class="inner">
+                {
+                    previous && (
+                        <a href={previous.href} rel="prev">
+                            <span class="label">Previous</span>
+                            <span class="name">{previous.title}</span>
+                        </a>
+                    )
+                }
+                {
+                    next && (
+                        <a class="next" href={next.href} rel="next">
+                            <span class="label">Next</span>
+                            <span class="name">{next.title}</span>
+                        </a>
+                    )
+                }
+            </div>
+        </nav>
+    </main>
+    <footer>
+        <div class="inner">
+            <p data-text-effect="word">Keep building. Keep looking.</p>
+            <div class="links">
+                <a class="arrow-link" href="/#contact">Get in touch <Icon name="arrow-up-right" size={14} /></a>
+                <RollingArrowLink href={site.linkedin}>LinkedIn</RollingArrowLink>
+                <RollingArrowLink href={site.cv}>Download CV</RollingArrowLink>
+                <a class="arrow-link" href="/">Back to home <Icon name="arrow-up-right" size={14} /></a>
+            </div>
+        </div>
+    </footer>
+    <FloatingNav client:idle showAfter={0.6} />
+</Base>
+
+<style>
+    main,
+    footer { overflow: clip; }
+
+    .inner {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        max-width: 1760px;
+        margin: 0 auto;
+    }
+
+    .label {
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.3;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+    }
+
+    header { padding: 40px 40px 64px; }
+    header .inner { gap: 48px; }
+
+    .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .title {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    h1 {
+        font: 400 208px/1 var(--title);
+        letter-spacing: -0.015em;
+    }
+
+    .tagline {
+        color: var(--muted);
+        font: italic 200 44px/1.15 var(--serif);
+        letter-spacing: -0.01em;
+        text-wrap: balance;
+    }
+
+    .facts,
+    .stack {
+        gap: 32px;
+        padding-top: 24px;
+        box-shadow: inset 0 1px var(--line);
+    }
+
+    .facts {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(50px, 1fr));
+    }
+
+    .facts > div,
+    .stack dl {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    dd {
+        font-size: 22px;
+        line-height: 1.3;
+    }
+
+    .stack {
+        display: flex;
+        align-items: flex-end;
+    }
+
+    .stack dl { flex: 1 0 0; }
+
+    .repos {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px 24px;
+    }
+
+    .film { padding: 0 40px 96px; }
+
+    .film > div {
+        aspect-ratio: 1.7778;
+        max-width: 1760px;
+        margin: 0 auto;
+        overflow: hidden;
+        border-radius: 8px;
+        background: var(--ink);
+    }
+
+    .story { padding: 32px 40px 128px; }
+
+    .story .inner {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 96px;
+    }
+
+    .overview,
+    .part {
+        display: flex;
+        flex: 1.6 0 0;
+        flex-direction: column;
+        gap: 20px;
+        min-width: 0;
+    }
+
+    .part { flex-grow: 1; }
+
+    .overview p {
+        font: 300 40px/1.25 var(--serif);
+        letter-spacing: -0.012em;
+        text-wrap: pretty;
+    }
+
+    .part p {
+        color: var(--muted);
+        font-size: 22px;
+        line-height: 1.45;
+        text-wrap: pretty;
+    }
+
+    .highlights {
+        padding: 112px 40px 128px;
+        background: var(--ink);
+        color: var(--paper);
+    }
+
+    .highlights .inner { gap: 56px; }
+
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+        grid-auto-rows: 1fr;
+        gap: 40px;
+    }
+
+    article {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding-top: 24px;
+        box-shadow: inset 0 1px rgba(247, 243, 233, 0.28);
+    }
+
+    h3 {
+        font: 400 34px/1.15 var(--title);
+        text-wrap: balance;
+    }
+
+    article p {
+        color: var(--desk);
+        font-size: 20px;
+        line-height: 1.45;
+        text-wrap: pretty;
+    }
+
+    .pager { padding: 0 40px 96px; }
+
+    .pager .inner {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 32px;
+        padding-top: 32px;
+        box-shadow: inset 0 1px var(--line);
+    }
+
+    .pager a {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        transition: transform 0.4s var(--out), opacity 0.4s var(--out);
+    }
+
+    .pager a:hover {
+        opacity: 0.65;
+        transform: scale(1.1);
+    }
+
+    .pager .next {
+        align-items: flex-end;
+        margin-left: auto;
+        text-align: right;
+    }
+
+    .name {
+        font: 400 64px/1.05 var(--title);
+        letter-spacing: -0.01em;
+    }
+
+    footer {
+        padding: 112px 40px 48px;
+        background: var(--ink);
+        color: var(--paper);
+    }
+
+    footer .inner { gap: 64px; }
+
+    footer p {
+        font: italic 200 72px/1.05 var(--serif);
+        letter-spacing: -0.025em;
+    }
+
+    .links {
+        display: flex;
+        align-items: center;
+        gap: 32px;
+    }
+
+    .links > :global(a) {
+
+        color: var(--paper);
+    }
+
+    footer :focus-visible { outline-color: var(--paper) !important; }
+
+    @media (max-width: 1979.98px) {
+        h1 { font-size: 150px; }
+        .tagline { font-size: 36px; }
+        .story .inner { gap: 64px; }
+        .overview p { font-size: 34px; }
+        .highlights .heading { font-size: 48px; }
+        .grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+        .name { font-size: 56px; }
+        footer p { font-size: 60px; }
+    }
+
+    @media (max-width: 1199.98px) {
+        header { padding: 24px 20px 40px; }
+        header .inner { gap: 32px; }
+        /* Keeps the longest word, "Management", inside narrow phones. */
+        h1 { font-size: min(64px, 15.2vw); }
+        .tagline { font-size: 26px; }
+
+        .facts {
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            grid-auto-rows: 1fr;
+            gap: 24px 20px;
+        }
+
+        dd { font-size: 18px; }
+
+        .stack {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 20px;
+        }
+
+        .film { padding: 0 20px 48px; }
+        .story { padding: 16px 20px 64px; }
+
+        .story .inner {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 40px;
+        }
+
+        .overview,
+        .part { flex: none; }
+
+        .overview p { font-size: 25px; }
+        .part p { font-size: 18px; }
+
+        .highlights { padding: 64px 20px 72px; }
+        .highlights .inner { gap: 32px; }
+        .highlights .heading { font-size: 34px; }
+
+        .grid {
+            grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+            gap: 32px;
+        }
+
+        h3 { font-size: 26px; }
+        article p { font-size: 18px; }
+
+        .pager { padding: 0 20px 56px; }
+        .name { font-size: 38px; }
+
+        footer { padding: 64px 20px 40px; }
+        footer .inner { gap: 40px; }
+        footer p { font-size: 40px; }
+        .links { flex-wrap: wrap; gap: 20px 28px; }
+    }
+</style>

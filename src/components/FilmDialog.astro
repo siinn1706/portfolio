@@ -1,0 +1,130 @@
+---
+/** Full-screen film player. Open it with a control that has data-opens-film set to this id. */
+import Icon from "./Icon.astro"
+
+interface Props {
+    id: string
+    title: string
+    film: string
+    poster: string
+    href: string
+}
+const { id, title, film, poster, href } = Astro.props
+---
+
+<dialog id={id} aria-label={`${title} film`}>
+    <div class="panel">
+        <video src={film} poster={poster} aria-label={`${title} film`} preload="none" muted playsinline controls></video>
+        <div class="actions">
+            <p>{title}</p>
+            <a class="arrow-link" href={href}>Read the case study <Icon name="arrow-right" size={14} /></a>
+            <button type="button" aria-label="Close film" data-close><Icon name="x" /></button>
+        </div>
+    </div>
+</dialog>
+
+<style>
+    dialog {
+        width: 100vw;
+        max-width: none;
+        height: 100dvh;
+        max-height: none;
+        padding: 0;
+        border: 0;
+        background: rgba(32, 38, 32, 0.92);
+        opacity: 0;
+        transition: opacity 0.2s, overlay 0.2s allow-discrete, display 0.2s allow-discrete;
+    }
+
+    dialog[open] {
+        display: grid;
+        place-items: center;
+        opacity: 1;
+        transition-duration: 0.25s;
+    }
+
+    dialog::backdrop { background: none; }
+
+    .panel {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        width: 92%;
+        max-width: 1200px;
+        transform: scale(0.96);
+        transition: transform 0.35s var(--spring);
+    }
+
+    [open] .panel { transform: none; }
+
+    @starting-style {
+        dialog[open] { opacity: 0; }
+        [open] .panel { transform: scale(0.96); }
+    }
+
+    video {
+        width: 100%;
+        aspect-ratio: 1.78;
+        border-radius: 8px;
+        background: var(--ink);
+    }
+
+    .actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px 24px;
+        color: var(--paper);
+    }
+
+    p {
+        flex: 1 0 0;
+        font: 400 28px/1.1 var(--title);
+        letter-spacing: -0.01em;
+    }
+
+    .arrow-link {
+
+        color: inherit;
+    }
+
+    button {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border: 1px solid rgba(247, 243, 233, 0.45);
+        border-radius: 50%;
+        transition: transform 0.3s var(--out), background 0.3s var(--out);
+    }
+
+    button:hover {
+        background: rgba(247, 243, 233, 0.14);
+        transform: scale(1.1);
+    }
+
+    :focus-visible { outline-color: var(--paper) !important; }
+
+    :global(html:has(dialog[open])) { overflow: hidden; }
+
+    @media (max-width: 1199.98px) {
+        p { flex-basis: 100%; }
+    }
+</style>
+
+<script>
+    document.querySelectorAll<HTMLElement>("[data-opens-film]").forEach((opener) => {
+        const dialog = document.getElementById(opener.dataset.opensFilm ?? "")
+        if (!(dialog instanceof HTMLDialogElement)) return
+        const video = dialog.querySelector("video")
+        opener.addEventListener("click", () => {
+            dialog.showModal()
+            if (!matchMedia("(prefers-reduced-motion: reduce)").matches) video?.play().catch(() => {})
+        })
+        dialog.addEventListener("click", (event) => {
+            const target = event.target as Element
+            if (target === dialog || target.closest("[data-close]")) dialog.close()
+        })
+        dialog.addEventListener("close", () => video?.pause())
+    })
+</script>

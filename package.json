@@ -1,34 +1,23 @@
 {
-  "name": "nam-open-desk",
-  "version": "1.0.1",
-  "private": true,
+  "name": "siinn-portfolio",
   "type": "module",
-  "engines": {
-    "node": ">=22.12.0"
-  },
+  "version": "1.0.0",
+  "private": true,
   "scripts": {
-    "dev": "astro dev --host 127.0.0.1",
-    "check": "astro check",
-    "test:content": "tsx --test tests/*.test.ts",
-    "test:templates": "node scripts/test-templates.mjs",
-    "build": "astro build",
-    "verify:output": "node scripts/verify-output.mjs",
-    "test:e2e": "playwright test",
-    "preview": "astro preview --host 127.0.0.1",
-    "measure": "node scripts/measure-performance.mjs"
+    "dev": "astro dev --port 4321",
+    "build": "astro check && astro build",
+    "preview": "astro preview --port 4321"
   },
   "dependencies": {
-    "astro": "7.3.2"
-  },
-  "devDependencies": {
-    "@astrojs/check": "0.9.10",
-    "@axe-core/playwright": "4.13.0",
-    "@playwright/test": "1.63.0",
-    "@types/node": "26.5.0",
-    "cheerio": "1.2.0",
-    "es-module-lexer": "2.3.2",
-    "sharp": "0.35.4",
-    "tsx": "4.23.13",
-    "typescript": "6.0.3"
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/react": "^7.1.11",
+    "@astrojs/sitemap": "^3.7.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "astro": "^7.5.5",
+    "motion": "^15.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^5.9.3"
   }
 }

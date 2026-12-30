@@ -1,0 +1,111 @@
+---
+/** Numbered steps joined by short connectors. Stacks along a vertical rule on small screens. */
+import Icon from "./Icon.astro"
+import type { Step } from "../data/diagrams"
+
+interface Props {
+    steps: Step[]
+    large?: boolean
+}
+const { steps, large = false } = Astro.props
+---
+
+<ol class:list={{ large }} role="list">
+    {
+        steps.map(({ icon, label, detail }, i) => (
+            <li>
+                <p class="index">
+                    {String(i + 1).padStart(2, "0")}
+                    <Icon name={icon} size={large ? 16 : 15} />
+                </p>
+                <p class="label">{label}</p>
+                <p class="detail">{detail}</p>
+            </li>
+        ))
+    }
+</ol>
+
+<style>
+    ol {
+        --gap: 12px;
+        --connector: 14px;
+        display: flex;
+        align-items: flex-start;
+        gap: calc(var(--gap) * 2 + var(--connector));
+        width: 100%;
+        margin: 0;
+        padding: 18px 0;
+        box-shadow: inset 0 1px var(--line), inset 0 -1px var(--line);
+        list-style: none;
+    }
+
+    .large {
+        --gap: 16px;
+        --connector: 24px;
+        padding: 20px 0;
+    }
+
+    li {
+        position: relative;
+        display: flex;
+        flex: 1 0 0;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+    }
+
+    .large li { gap: 6px; }
+
+    li + li::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: calc(-1 * (var(--gap) + var(--connector)));
+        width: var(--connector);
+        height: 1px;
+        background: var(--line);
+    }
+
+    .index {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+    }
+
+    .large .index { gap: 8px; letter-spacing: 0.16em; }
+
+    .label {
+        font-family: var(--title);
+        font-size: 17px;
+    }
+
+    .large .label { font-size: 20px; }
+
+    .detail {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.35;
+    }
+
+    .large .detail { font-size: 14px; line-height: 1.4; }
+
+    @media (max-width: 1199.98px) {
+        ol {
+            flex-direction: column;
+            gap: 14px;
+            padding: 14px 0 14px 14px;
+            box-shadow: inset 1px 0 var(--line);
+        }
+
+        .large {
+            gap: 16px;
+            padding: 16px 0 16px 16px;
+        }
+
+        li + li::before { content: none; }
+    }
+</style>

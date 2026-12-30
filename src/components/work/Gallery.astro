@@ -1,0 +1,196 @@
+---
+import { Image } from "astro:assets"
+import type { Project } from "../../data/projects"
+
+interface Props {
+    items: Project["gallery"]
+    subtitle: string | null
+}
+const { items, subtitle } = Astro.props
+---
+
+<section>
+    <div class="inner">
+        <div class="top">
+            <h2 data-text-effect="word">The screens.</h2>
+            {subtitle && <p>{subtitle}</p>}
+        </div>
+        <div class="grid">
+            {
+                items.map(({ image, alt, caption }) => (
+                    <figure data-appear style="--from-y: 28px; --time: 1s">
+                        <button type="button" data-zoom aria-haspopup="dialog" aria-label={`Enlarge: ${caption}`}>
+                            <Image src={image} alt={alt} widths={[640, 960, 1440, image.width]} sizes="(max-width: 1199px) 100vw, 868px" />
+                        </button>
+                        <figcaption>{caption}</figcaption>
+                    </figure>
+                ))
+            }
+        </div>
+    </div>
+</section>
+
+<dialog data-lightbox aria-label="Enlarged screen">
+    <button type="button" aria-label="Close enlarged screen"><img alt="" /></button>
+</dialog>
+
+<style>
+    section { padding: 128px 40px; }
+
+    .inner {
+        display: flex;
+        flex-direction: column;
+        gap: 48px;
+        max-width: 1760px;
+        margin: 0 auto;
+    }
+
+    .top {
+        display: flex;
+        align-items: flex-end;
+        gap: 24px;
+    }
+
+    h2 {
+        flex: 1 0 0;
+        font: italic 200 56px/1.15 var(--serif);
+        letter-spacing: -0.025em;
+    }
+
+    .top p {
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.3;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(620px, 1fr));
+        gap: 48px 24px;
+    }
+
+    figure {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    figure button {
+        position: relative;
+        display: block;
+        aspect-ratio: 1.6;
+        overflow: hidden;
+        border-radius: 8px;
+        cursor: zoom-in;
+    }
+
+    figure button::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border: 1px solid var(--line);
+        border-radius: inherit;
+    }
+
+    figure img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    figcaption {
+        color: var(--muted);
+        font-size: 17px;
+        line-height: 1.35;
+    }
+
+    dialog {
+        width: 100vw;
+        max-width: none;
+        height: 100dvh;
+        max-height: none;
+        padding: 0;
+        border: 0;
+        background: rgba(32, 38, 32, 0.92);
+        opacity: 0;
+        transition: opacity 0.5s var(--out), overlay 0.5s allow-discrete, display 0.5s allow-discrete;
+    }
+
+    dialog[open] { opacity: 1; }
+
+    @starting-style {
+        dialog[open] { opacity: 0; }
+        [open] img { transform: scale(0.94); }
+    }
+
+    dialog::backdrop { background: none; }
+
+    dialog button {
+        display: grid;
+        place-items: center;
+        width: 100%;
+        height: 100%;
+        padding: 32px;
+        cursor: zoom-out;
+    }
+
+    dialog img {
+        max-width: 100%;
+        max-height: calc(100dvh - 64px);
+        border-radius: 8px;
+        transition: transform 0.5s var(--out);
+    }
+
+    dialog button:focus-visible {
+        outline-color: var(--paper) !important;
+        outline-offset: -6px !important;
+    }
+
+    :global(html:has(dialog[open])) { overflow: hidden; }
+
+    @media (max-width: 1979.98px) {
+        h2 { font-size: 48px; }
+        .grid { grid-template-columns: repeat(auto-fill, minmax(480px, 1fr)); }
+    }
+
+    @media (max-width: 1199.98px) {
+        section { padding: 64px 20px; }
+        .inner { gap: 28px; }
+
+        .top {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        h2 { flex: none; font-size: 34px; }
+
+        .grid {
+            grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+            gap: 32px 20px;
+        }
+
+        figcaption { font-size: 15px; }
+    }
+</style>
+
+<script>
+    const dialog = document.querySelector<HTMLDialogElement>("[data-lightbox]")
+    const view = dialog?.querySelector("img")
+    document.querySelectorAll<HTMLElement>("[data-zoom]").forEach((button) => {
+        button.addEventListener("click", () => {
+            const image = button.querySelector("img")
+            if (!dialog || !view || !image) return
+            view.alt = image.alt
+            view.srcset = image.srcset
+            view.sizes = "100vw"
+            view.src = image.src
+            dialog.showModal()
+        })
+    })
+    dialog?.addEventListener("click", () => dialog.close())
+</script>

@@ -1,0 +1,86 @@
+---
+import { ConstellationSky } from "../framer/Ornaments"
+import ScrollFillText from "../framer/ScrollFillText"
+---
+
+<section id="manifesto">
+    <div class="sky" aria-hidden="true">
+        <ConstellationSky
+            client:visible
+            background="#202620"
+            starColor="#F7F3E9"
+            warmColor="#E8B98A"
+            lineColor="#F7F3E9"
+            labelColor="#D9B98A"
+            lineOpacity={0.32}
+            showLabels
+            fieldStars={260}
+            centerOn="Gemini"
+            centerSize={0.5}
+            ringScale={0.6}
+            drift
+            cursorLinks
+            cursorDist={230}
+            cursorColor="#D9B98A"
+            cursorWidth={1.4}
+            cursorOpacity={0.85}
+            activeColor="#F2E2C2"
+            pull={14}
+        />
+    </div>
+    <div class="glow" aria-hidden="true"></div>
+    <div class="text">
+        <ScrollFillText
+            client:load
+            text="I want to understand how data moves through a network and how the parts of a system connect. Projects help me put what I learn into practice. I still enjoy making an interface look good. I also want to know what happens after someone presses a button. *Anything but unfinished.*"
+            fontSize="clamp(29.5px, calc(3.64vw + 7px), 72px)"
+            litColor="#F7F3E9"
+            dimColor="#6B6756"
+            fadeWidth={20}
+            start={0.76}
+            end={0.08}
+            font={{ fontFamily: "var(--sans)", fontWeight: 400, lineHeight: "1em", letterSpacing: "0em" }}
+            emphasisFont={{ fontFamily: "var(--serif)", fontStyle: "italic", fontWeight: 200 }}
+        />
+    </div>
+</section>
+
+<style>
+    section {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        padding: 48px 40px;
+        overflow: clip;
+        background: var(--ink);
+    }
+
+    .sky,
+    .glow {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+    }
+
+    .glow {
+        background: radial-gradient(60% 55% at 50% 50%, rgba(224, 207, 177, 0.14) 0%, rgba(117, 83, 47, 0.08) 45%, rgba(32, 38, 32, 0) 100%);
+        animation: glow 6s var(--breathe) infinite alternate;
+    }
+
+    @keyframes glow {
+        to { opacity: 0.45; transform: scale(1.12); }
+    }
+
+    .text {
+        position: relative;
+        width: 100%;
+        max-width: 1760px;
+    }
+
+    @media (max-width: 1199.98px) {
+        section { padding: 32px 20px; }
+    }
+</style>

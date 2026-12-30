@@ -1,0 +1,209 @@
+---
+import { site } from "../../data/site"
+
+// Web3Forms access keys are public by design: they only allow sending to the inbox they were issued for.
+const accessKey = import.meta.env.PUBLIC_WEB3FORMS_KEY
+const endpoint = accessKey ? "https://api.web3forms.com/submit" : undefined
+---
+
+<section id="contact" class="section">
+    <h2 data-text-effect="word">Interested in<br />working <em>together?</em></h2>
+    <form method="post" action={endpoint} data-contact-form data-endpoint={endpoint}>
+        <input type="hidden" name="access_key" value={accessKey} />
+        <input type="hidden" name="subject" value="New message from your portfolio" />
+        {/* Bots tick every box; Web3Forms drops messages that have this one set. */}
+        <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" hidden />
+        <div class="line">
+            <p>Hi Nam, I’m</p>
+            <label style="--width: 260px"><span class="sr-only">Your name</span><input type="text" name="name" placeholder="your name" autocomplete="name" required /></label>
+            <p>from</p>
+            <label style="--width: 310px" class="organization"><span class="sr-only">Your organization (optional)</span><input type="text" name="organization" placeholder="company (optional)" autocomplete="organization" /></label>
+        </div>
+        <div class="line">
+            <p>I’d like to talk about</p>
+            <label style="--width: 440px"><span class="sr-only">What you would like to talk about</span><input type="text" name="topic" placeholder="what you have in mind" required /></label>
+        </div>
+        <div class="line">
+            <p>Reach me at</p>
+            <label style="--width: 360px"><span class="sr-only">Your email address</span><input type="email" name="email" placeholder="you@example.com" autocomplete="email" required /></label>
+        </div>
+        <div class="foot">
+            <div class="submit">
+                <button type="submit">Send it →</button>
+                <p role="status" hidden></p>
+            </div>
+            <div class="fallback">
+                <p>Prefer LinkedIn?</p>
+                <a class="text-link" href={site.linkedin} target="_blank" rel="noopener">Connect →</a>
+                <a class="text-link" href={site.cv} target="_blank" rel="noopener">CV ↓</a>
+            </div>
+        </div>
+    </form>
+</section>
+
+<style>
+    .section { gap: 64px; }
+
+    h2 {
+        font-size: 120px;
+        line-height: 0.95;
+        letter-spacing: -0.025em;
+    }
+
+    h2 em {
+        font-family: var(--garamond);
+        font-weight: 300;
+    }
+
+    form {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .line {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 14px;
+    }
+
+    .line p {
+        font-size: 44px;
+        line-height: 1.25;
+        letter-spacing: -0.025em;
+        white-space: nowrap;
+    }
+
+    label {
+        position: relative;
+        width: var(--width);
+        max-width: 100%;
+    }
+
+    label input {
+        display: block;
+        width: 100%;
+        height: 56px;
+        padding: 0 2px;
+        border: 0;
+        border-bottom: 1px solid var(--line);
+        border-radius: 0;
+        outline-offset: 3px;
+        background: none;
+        color: var(--ink);
+        font: italic 300 44px/1.1 var(--garamond);
+        transition: border-color 0.15s;
+    }
+
+    label input::placeholder {
+        color: rgba(32, 38, 32, 0.68);
+        opacity: 1;
+    }
+
+    label input:focus { border-color: var(--focus); }
+
+    .foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 40px;
+    }
+
+    .submit {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 24px;
+    }
+
+    button {
+        padding: 10px 0;
+        color: var(--accent);
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 20px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        transition: color 0.15s var(--in-out), opacity 0.15s var(--in-out);
+    }
+
+    button:hover { color: var(--ink); }
+
+    button[data-state="sending"] {
+        opacity: 0.6;
+        pointer-events: none;
+    }
+
+    button[data-state="sent"] { color: var(--focus); }
+
+    [role="status"] {
+        font-size: 16px;
+        line-height: 1.5;
+    }
+
+    .fallback {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .fallback p {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 18px;
+    }
+
+    @media (max-width: 1199.98px) {
+        .section { gap: 28px; }
+        h2 { font-size: 44px; }
+        label { width: 100%; }
+        .organization { width: 220px; }
+        label input { font-size: 28px; }
+
+        .foot {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 18px;
+        }
+    }
+</style>
+
+<script>
+    const LABELS = { idle: "Send it →", sending: "Sending…", sent: "Sent — thank you" }
+
+    document.querySelectorAll<HTMLFormElement>("[data-contact-form]").forEach((form) => {
+        const button = form.querySelector("button")!
+        const status = form.querySelector<HTMLElement>("[role=status]")!
+        const setState = (state: keyof typeof LABELS, message = "") => {
+            button.dataset.state = state
+            button.textContent = LABELS[state]
+            status.textContent = message
+            status.hidden = !message
+        }
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault()
+            const { endpoint } = form.dataset
+            if (!endpoint) {
+                setState("idle", "This form isn’t connected yet. Please message me on LinkedIn instead.")
+                return
+            }
+            setState("sending")
+            try {
+                const response = await fetch(endpoint, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", Accept: "application/json" },
+                    body: JSON.stringify(Object.fromEntries(new FormData(form))),
+                })
+                if (!response.ok) throw new Error(`Form endpoint answered ${response.status}`)
+                form.reset()
+                setState("sent")
+            } catch (error) {
+                console.error(error)
+                setState("idle", "That didn’t go through. Please try again, or message me on LinkedIn.")
+            }
+        })
+        form.addEventListener("input", () => button.dataset.state === "sent" && setState("idle"))
+    })
+</script>
