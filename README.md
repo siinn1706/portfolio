@@ -15,10 +15,14 @@ The build output can be hosted anywhere that serves static files.
 
 | Variable | Purpose |
 | --- | --- |
-| `SITE_URL` | Public address, used for canonical links, share images, the sitemap and robots.txt. Defaults to `https://siinn.framer.ai`. |
+| `SITE_URL` | Public address, including the folder when there is one (`https://example.com/portfolio`). Used for canonical links, share images, the sitemap and robots.txt. Defaults to `https://siinn.framer.ai`. |
 | `PUBLIC_WEB3FORMS_KEY` | [Web3Forms](https://web3forms.com) access key that delivers the contact form to your inbox. Without it, the form points visitors to LinkedIn. |
 
 Both are read at build time.
+
+## Deployment
+
+Every push to `main` builds the site and publishes it to GitHub Pages (`.github/workflows/deploy.yml`). `SITE_URL` comes from the Pages settings; add `PUBLIC_WEB3FORMS_KEY` under **Settings → Secrets and variables → Actions → Variables**.
 
 ## Where to edit
 

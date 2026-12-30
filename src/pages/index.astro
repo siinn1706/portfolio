@@ -13,12 +13,13 @@ import Toolkit from "../components/home/Toolkit.astro"
 import Contact from "../components/home/Contact.astro"
 import Footer from "../components/home/Footer.astro"
 import { person } from "../data/structured-data"
+import { homeUrl } from "../lib/paths"
 ---
 
 <Base
     title="Nguyễn Văn Nam — AIOps / MLOps Intern"
     description="Nguyễn Văn Nam, Computer Networks student at UIT focused on AIOps and MLOps: Kubernetes LLM RCA, HealthOS, AWS Cloud Labs, and backend systems."
-    jsonLd={person(Astro.site!.href)}
+    jsonLd={person(homeUrl)}
 >
     <div class="cover">
         <SessionPreloader

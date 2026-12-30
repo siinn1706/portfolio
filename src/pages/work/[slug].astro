@@ -10,6 +10,7 @@ import { architectures } from "../../data/diagrams"
 import { projects, type Project } from "../../data/projects"
 import { caseStudies } from "../../data/structured-data"
 import { site } from "../../data/site"
+import { homeUrl, to } from "../../lib/paths"
 
 export function getStaticPaths() {
     return projects.map((project, i) => ({
@@ -35,12 +36,12 @@ const facts = [
 ]
 ---
 
-<Base title={`${project.title} — ${site.fullName}`} description={project.seoDescription} image={share.src} jsonLd={caseStudies(Astro.site!.href)}>
+<Base title={`${project.title} — ${site.fullName}`} description={project.seoDescription} image={share.src} jsonLd={caseStudies(homeUrl)}>
     <main id="main">
         <header>
             <div class="inner">
                 <div class="top">
-                    <a class="arrow-link" href="/#work">All work <Icon name="arrow-up-right" size={14} /></a>
+                    <a class="arrow-link" href={to("/#work")}>All work <Icon name="arrow-up-right" size={14} /></a>
                     <p class="label">{project.kind}</p>
                 </div>
                 <div class="title">
@@ -131,10 +132,10 @@ const facts = [
         <div class="inner">
             <p data-text-effect="word">Keep building. Keep looking.</p>
             <div class="links">
-                <a class="arrow-link" href="/#contact">Get in touch <Icon name="arrow-up-right" size={14} /></a>
+                <a class="arrow-link" href={to("/#contact")}>Get in touch <Icon name="arrow-up-right" size={14} /></a>
                 <RollingArrowLink href={site.linkedin}>LinkedIn</RollingArrowLink>
                 <RollingArrowLink href={site.cv}>Download CV</RollingArrowLink>
-                <a class="arrow-link" href="/">Back to home <Icon name="arrow-up-right" size={14} /></a>
+                <a class="arrow-link" href={to("/")}>Back to home <Icon name="arrow-up-right" size={14} /></a>
             </div>
         </div>
     </footer>

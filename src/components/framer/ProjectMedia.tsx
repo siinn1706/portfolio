@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useRef, useState, type ComponentType, type CSSProperties } from "react"
 import { createPortal } from "react-dom"
 import { addPropertyControls, ControlType, RenderTarget, useMotionValue, useSpring } from "framer"
+import { to } from "../../lib/paths"
 
 const INK = "#202620"
 const PAPER = "#F7F3E9"
@@ -230,12 +231,12 @@ export function FloatingNav({ showAfter }: NavProps) {
                 transition: prefersReducedMotion() ? "none" : "transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease",
             }}
         >
-            <a href="/" aria-label="Siinn, home" tabIndex={visible ? 0 : -1} style={{ color: INK, textDecoration: "none", fontFamily: "Marcellus, serif", fontSize: 18, letterSpacing: "0.08em", minHeight: 24, display: "inline-flex", alignItems: "center" }}>
+            <a href={to("/")} aria-label="Siinn, home" tabIndex={visible ? 0 : -1} style={{ color: INK, textDecoration: "none", fontFamily: "Marcellus, serif", fontSize: 18, letterSpacing: "0.08em", minHeight: 24, display: "inline-flex", alignItems: "center" }}>
                 S<span style={{ color: ACCENT }}>II</span>NN
             </a>
             <span style={{ display: "flex", gap: "clamp(10px, 2.8vw, 18px)", alignItems: "center" }}>
                 {NAV_LINKS.map(([text, id]) => (
-                    <a key={id} href={`/#${id}`} onClick={go(id)} tabIndex={visible ? 0 : -1} style={linkStyle}>
+                    <a key={id} href={to(`/#${id}`)} onClick={go(id)} tabIndex={visible ? 0 : -1} style={linkStyle}>
                         {text}
                     </a>
                 ))}

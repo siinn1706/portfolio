@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro"
 import RollingArrowLink from "../components/RollingArrowLink.astro"
 import { site } from "../data/site"
+import { to } from "../lib/paths"
 ---
 
 <Base
@@ -15,8 +16,8 @@ import { site } from "../data/site"
             <h1 data-text-effect="word">The request stopped here.</h1>
             <p class="body">The page you were looking for doesn’t exist or has moved along another path.</p>
             <div class="links">
-                <RollingArrowLink href="/">Back to home</RollingArrowLink>
-                <RollingArrowLink href="/#work">Featured work</RollingArrowLink>
+                <RollingArrowLink href={to("/")}>Back to home</RollingArrowLink>
+                <RollingArrowLink href={to("/#work")}>Featured work</RollingArrowLink>
                 <RollingArrowLink href={site.github}>GitHub</RollingArrowLink>
             </div>
         </div>

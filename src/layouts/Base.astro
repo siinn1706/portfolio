@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css"
+import { to } from "../lib/paths"
 
 interface Props {
     title: string
@@ -8,8 +9,10 @@ interface Props {
     noindex?: boolean
     jsonLd?: Record<string, unknown>
 }
-const { title, description, image = "/og-image.jpg", noindex = false, jsonLd } = Astro.props
-const canonical = new URL(Astro.url.pathname.replace(/(.)\/$/, "$1"), Astro.site)
+const { title, description, image = to("/og-image.jpg"), noindex = false, jsonLd } = Astro.props
+const page = Astro.url.pathname.replace(/(index)?\.html$/, "").replace(/\/$/, "")
+const path = page === to("/").slice(0, -1) ? to("/") : page
+const canonical = new URL(path, Astro.site)
 const imageUrl = new URL(image, Astro.site)
 ---
 
@@ -22,7 +25,7 @@ const imageUrl = new URL(image, Astro.site)
         <meta name="description" content={description} />
         <meta name="robots" content={noindex ? "noindex" : "max-image-preview:large"} />
         <link rel="canonical" href={canonical} />
-        <link rel="icon" href="/favicon.png" type="image/png" />
+        <link rel="icon" href={to("/favicon.png")} type="image/png" />
         <meta property="og:type" content="website" />
         <meta property="og:url" content={canonical} />
         <meta property="og:title" content={title} />
@@ -32,8 +35,8 @@ const imageUrl = new URL(image, Astro.site)
         <meta name="twitter:title" content={title} />
         <meta name="twitter:description" content={description} />
         <meta name="twitter:image" content={imageUrl} />
-        <link rel="preload" href="/fonts/alegreya-sans-400-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
-        <link rel="preload" href="/fonts/cinzel-600-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="preload" href={to("/fonts/alegreya-sans-400-normal-latin.woff2")} as="font" type="font/woff2" crossorigin />
+        <link rel="preload" href={to("/fonts/cinzel-600-normal-latin.woff2")} as="font" type="font/woff2" crossorigin />
         <script is:inline>
             if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion")
             try {

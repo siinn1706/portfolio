@@ -1,5 +1,6 @@
 import type { ImageMetadata } from "astro"
 import data from "./projects.json"
+import { to } from "../lib/paths"
 
 const files = import.meta.glob<{ default: ImageMetadata }>("../assets/{posters,gallery}/**/*.webp", { eager: true })
 
@@ -11,7 +12,8 @@ export function asset(path: string): ImageMetadata {
 
 export const projects = data.map((project) => ({
     ...project,
-    href: `/work/${project.slug}`,
+    href: to(`/work/${project.slug}`),
+    film: project.film && to(project.film as `/${string}`),
     poster: { ...project.poster, image: asset(project.poster.image) },
     gallery: project.gallery.map((item) => ({ ...item, image: asset(item.image) })),
 }))

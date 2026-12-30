@@ -1,4 +1,5 @@
 import type icons from "./icons.json"
+import { to } from "../lib/paths"
 
 export interface Step {
     icon: keyof typeof icons
@@ -18,7 +19,7 @@ export const research: { title: string; summary: string; steps: Step[]; footnote
             { icon: "brain", label: "Open-Weight LLM", detail: "Fault · Why · Fix" },
         ],
         footnote: "Docker API · Kubernetes + chaos injection · DVC · MLflow · GitHub Actions",
-        href: "/work/kubernetes-rca",
+        href: to("/work/kubernetes-rca"),
     },
     {
         title: "LLM Agents for Automated Penetration Testing",

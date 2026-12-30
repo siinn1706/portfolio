@@ -6,13 +6,14 @@ import cloudBank from "../../assets/clouds/cloud-bank.png"
 import cloudWisp from "../../assets/clouds/cloud-wisp.png"
 import { cloudDefaults } from "../../data/effects"
 import { site } from "../../data/site"
+import { to } from "../../lib/paths"
 
 const nav = [
-    { label: "Home", href: "/#home", current: true },
-    { label: "Research", href: "/#research" },
-    { label: "Work", href: "/#work" },
-    { label: "About", href: "/#ladder" },
-    { label: "Contact", href: "/#contact" },
+    { label: "Home", href: to("/#home"), current: true },
+    { label: "Research", href: to("/#research") },
+    { label: "Work", href: to("/#work") },
+    { label: "About", href: to("/#ladder") },
+    { label: "Contact", href: to("/#contact") },
     { label: "CV ↓", href: site.cv, external: true },
 ]
 const clouds = [

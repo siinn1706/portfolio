@@ -5,6 +5,7 @@ import Mist from "../effects/Mist.astro"
 import cloudBank from "../../assets/clouds/cloud-bank.png"
 import { cloudDefaults } from "../../data/effects"
 import { site } from "../../data/site"
+import { to } from "../../lib/paths"
 ---
 
 <footer>
@@ -15,13 +16,13 @@ import { site } from "../../data/site"
     <div class="top">
         <div class="cta">
             <h2 data-text-effect="word">Keep building.<br />Keep <em>looking.</em></h2>
-            <a href="/#contact">Get in touch →</a>
+            <a href={to("/#contact")}>Get in touch →</a>
         </div>
         <nav aria-label="Profiles">
             <a href={site.github} target="_blank" rel="noopener">GitHub</a>
             <a href={site.linkedin} target="_blank" rel="noopener">LinkedIn</a>
             <a href={site.cv} target="_blank" rel="noopener">CV ↓</a>
-            <a href="/#home">Back to top ↑</a>
+            <a href={to("/#home")}>Back to top ↑</a>
         </nav>
     </div>
     <div class="signature" data-appear data-threshold="0.5" style="--from-y: 60px; --time: 1.4s">
@@ -42,7 +43,7 @@ import { site } from "../../data/site"
             <p>Nguyễn Văn Nam — Computer Networks student at UIT · VNU-HCM, focused on AIOps and MLOps. Designed and built in Ho Chi Minh City, set in Cinzel, Alegreya Sans and Newsreader.</p>
         </div>
         <div class="actions">
-            <a href="/#home" data-close>Back to top ↑</a>
+            <a href={to("/#home")} data-close>Back to top ↑</a>
             <button type="button" data-close>Close</button>
             <div class="pet"><PixelMascot client:idle bodyColor="#d97757" eyeColor="#191919" anchor="Frame" /></div>
         </div>

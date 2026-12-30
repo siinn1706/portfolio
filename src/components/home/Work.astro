@@ -5,6 +5,7 @@ import Icon from "../Icon.astro"
 import ProjectFilm from "../framer/ProjectMedia"
 import { projects } from "../../data/projects"
 import { site } from "../../data/site"
+import { to } from "../../lib/paths"
 
 const captions: Record<string, [string, string]> = {
     healthos: ["HealthOS", "personal health platform"],
@@ -30,7 +31,7 @@ const listed = projects.filter((project) => project.kind !== "Research")
                 films.map(({ slug, caption: [name, description], still }) => (
                     <button type="button" class="film" data-opens-film={`film-${slug}`} aria-label={`Watch the ${name} film`}>
                         <span class="teaser">
-                            <ProjectFilm client:visible src={`/media/${slug}-teaser.mp4`} poster={{ src: still }} mode="Teaser" autoStart={false} label={`${name} teaser`} />
+                            <ProjectFilm client:visible src={to(`/media/${slug}-teaser.mp4`)} poster={{ src: still }} mode="Teaser" autoStart={false} label={`${name} teaser`} />
                         </span>
                         <span class="caption">
                             <span>
