@@ -17,7 +17,7 @@ export interface Milestone {
 
 export const milestones: Milestone[] = [
     {
-        name: "UIT · VNU-HCM",
+        name: "UIT, VNU-HCM",
         period: "2024 – 2028",
         shape: "armillary",
         crest: true,
