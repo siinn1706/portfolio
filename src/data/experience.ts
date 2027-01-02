@@ -1,4 +1,5 @@
 import aws from "../assets/logos/aws.svg"
+import healthos from "../assets/logos/healthos.webp"
 import rootCause from "../assets/logos/root-cause.svg"
 import sevie from "../assets/logos/sevie.svg"
 import uit from "../assets/logos/uit.png"
@@ -71,6 +72,7 @@ export const milestones: Milestone[] = [
         name: "HealthOS",
         period: "2026",
         shape: "heart",
+        logo: { image: healthos, label: "HealthOS app icon", colour: "#128a7c" },
         heading: "HealthOS: Virtual Personal Doctor Platform",
         eyebrow: "End-to-end developer · Frontend, backend, infra & AI",
         summary:
