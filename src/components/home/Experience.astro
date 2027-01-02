@@ -15,7 +15,7 @@ import { milestones } from "../../data/experience"
                 milestones.map(({ name, activeName, period }, i) => (
                     <button type="button" role="tab" id={`milestone-${i}`} aria-controls={`milestone-panel-${i}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}>
                         <span class="dot"><MoonPhase lit={i / (milestones.length - 1)} /></span>
-                        <span class="name">
+                        <span class:list={["name", { swaps: activeName, long: activeName && activeName.length > 20 }]}>
                             {activeName ? [<span class="rest">{name}</span>, <span class="active">{activeName}</span>] : name}
                         </span>
                         <span class="period">{period}</span>
@@ -111,10 +111,21 @@ import { milestones } from "../../data/experience"
 
     .active { display: none; }
 
-    /* The longer name only fits beside the panel on wide screens. */
-    @media (min-width: 1500px) {
-        [aria-selected="true"] .rest { display: none; }
-        [aria-selected="true"] .active { display: inline; }
+    [aria-selected="true"] .swaps .rest { display: none; }
+
+    [aria-selected="true"] .swaps .active {
+        display: inline-block;
+        animation: rename 0.5s var(--out);
+    }
+
+    @keyframes rename {
+        from { opacity: 0; filter: blur(6px); transform: translateX(-10px); }
+    }
+
+    /* A very long name only fits beside the panel on wide screens. */
+    @media (max-width: 1499.98px) {
+        [aria-selected="true"] .long .rest { display: inline; }
+        [aria-selected="true"] .long .active { display: none; }
     }
 
     [aria-selected="true"] .name { color: var(--ink); }

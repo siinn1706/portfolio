@@ -1,4 +1,6 @@
 import aws from "../assets/logos/aws.svg"
+import rootCause from "../assets/logos/root-cause.svg"
+import sevie from "../assets/logos/sevie.svg"
 import uit from "../assets/logos/uit.png"
 import type { Shape } from "../scripts/engraving-shapes"
 
@@ -12,6 +14,7 @@ export interface Logo {
 
 export interface Milestone {
     name: string
+    /** Takes the place of the name while the milestone is open. */
     activeName?: string
     period: string
     /** Shown as a medal on the chart. */
@@ -43,6 +46,7 @@ export const milestones: Milestone[] = [
         activeName: "LLM Root-Cause Analysis",
         period: "2026",
         shape: "telescope",
+        logo: { image: rootCause, label: "An atom under a magnifying glass", colour: "#a9502a" },
         heading: "LLM-based Root-Cause Analysis for Kubernetes Microservices",
         eyebrow: "Research · AIOps & MLOps pipeline",
         summary:
@@ -51,10 +55,12 @@ export const milestones: Milestone[] = [
         footer: "Research project · 2026 · In progress",
     },
     {
-        name: "LLM Pentest Agents",
+        name: "SeVIE",
+        activeName: "LLM Pentest Agents",
         period: "2026",
         shape: "probe",
-        heading: "LLM Agents for Automated Penetration Testing",
+        logo: { image: sevie, label: "SeVIE: a shield inside a laboratory flask", colour: "#71408f" },
+        heading: "SeVIE: LLM Agents for Automated Penetration Testing",
         eyebrow: "Research · Multi-agent security",
         summary:
             "Multi-agent security testing architecture (reconnaissance, planning, execution) running local open-weight LLMs through Ollama against vulnerable Docker targets across a VMware lab and remote GPU server.",
