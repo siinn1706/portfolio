@@ -1,0 +1,49 @@
+---
+/** A logo struck as a medal, riding the third orbit of a star chart like a planet. */
+import type { Logo } from "../../data/experience"
+
+type Props = Logo
+const { image, label, colour } = Astro.props
+---
+
+<div class="medal" style={`color:${colour}`}>
+    <svg viewBox="-60 -60 120 120" fill="none" stroke="currentColor" aria-hidden="true">
+        <circle r="57" stroke-width="1.2"></circle>
+        <circle r="51" stroke-width="6" stroke-dasharray="1 2.56"></circle>
+        <circle r="45" stroke-width="0.8"></circle>
+    </svg>
+    <img src={image.src} alt={label} width={image.width} height={image.height} loading="lazy" />
+</div>
+
+<style>
+    .medal {
+        position: absolute;
+        top: calc(108 * var(--unit));
+        left: calc(446 * var(--unit));
+        width: 112px;
+        height: 112px;
+        border-radius: 50%;
+        background: var(--paper);
+        translate: -50% -50%;
+        animation: bob 7s var(--breathe) infinite alternate;
+    }
+
+    @keyframes bob {
+        from { transform: translateY(-4px) rotate(-2deg); }
+        to { transform: translateY(5px) rotate(2deg); }
+    }
+
+    svg { overflow: visible; }
+
+    img {
+        position: absolute;
+        inset: 21%;
+        width: 58%;
+        height: 58%;
+        object-fit: contain;
+    }
+
+    @media (max-width: 1199.98px) {
+        .medal { width: 76px; height: 76px; }
+    }
+</style>

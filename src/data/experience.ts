@@ -1,11 +1,21 @@
+import aws from "../assets/logos/aws.svg"
+import uit from "../assets/logos/uit.png"
 import type { Shape } from "../scripts/engraving-shapes"
+
+export interface Logo {
+    image: { src: string; width: number; height: number }
+    /** Alternative text. */
+    label: string
+    /** Colour of the ring around the logo. */
+    colour: string
+}
 
 export interface Milestone {
     name: string
     activeName?: string
     period: string
-    /** Shows the university crest on the chart. */
-    crest?: boolean
+    /** Shown as a medal on the chart. */
+    logo?: Logo
     /** Engraved object shown above the heading. */
     shape: Shape
     heading: string
@@ -20,7 +30,7 @@ export const milestones: Milestone[] = [
         name: "UIT, VNU-HCM",
         period: "2024 – 2028",
         shape: "armillary",
-        crest: true,
+        logo: { image: uit, label: "Logo of the University of Information Technology", colour: "#4b63b7" },
         heading: "University of Information Technology, VNU-HCM",
         eyebrow: "Bachelor of Computer Networks and Data Communications",
         summary:
@@ -66,6 +76,7 @@ export const milestones: Milestone[] = [
         name: "AWS Cloud Labs",
         period: "2026",
         shape: "cloud",
+        logo: { image: aws, label: "Logo of Amazon Web Services", colour: "#252f3e" },
         heading: "AWS Cloud Labs",
         eyebrow: "Cloud & Linux infrastructure",
         summary:
