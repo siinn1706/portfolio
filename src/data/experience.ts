@@ -1,13 +1,13 @@
 import aws from "../assets/logos/aws.svg"
 import healthos from "../assets/logos/healthos.webp"
-import n3t from "../assets/logos/n3t.svg"
-import rootCause from "../assets/logos/root-cause.svg"
-import sevie from "../assets/logos/sevie.svg"
+import n3t from "../assets/logos/n3t.webp"
 import uit from "../assets/logos/uit.png"
 import type { Shape } from "../scripts/engraving-shapes"
 
 export interface Logo {
-    image: { src: string; width: number; height: number }
+    image?: { src: string; width: number; height: number }
+    /** Engraved object to show when there is no image. */
+    shape?: Shape
     /** Alternative text. */
     label: string
     /** Colour of the ring around the logo. */
@@ -48,7 +48,7 @@ export const milestones: Milestone[] = [
         activeName: "LLM Root-Cause Analysis",
         period: "2026",
         shape: "telescope",
-        logo: { image: rootCause, label: "An atom under a magnifying glass", colour: "#a9502a" },
+        logo: { shape: "microscope", label: "A microscope", colour: "#8a3f1f" },
         heading: "LLM-based Root-Cause Analysis for Kubernetes Microservices",
         eyebrow: "Research · AIOps & MLOps pipeline",
         summary:
@@ -61,7 +61,7 @@ export const milestones: Milestone[] = [
         activeName: "LLM Pentest Agents",
         period: "2026",
         shape: "probe",
-        logo: { image: sevie, label: "SeVIE: a shield inside a laboratory flask", colour: "#71408f" },
+        logo: { shape: "atom", label: "An atom", colour: "#55307a" },
         heading: "SeVIE: LLM Agents for Automated Penetration Testing",
         eyebrow: "Research · Multi-agent security",
         summary:

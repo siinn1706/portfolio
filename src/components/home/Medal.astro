@@ -1,9 +1,10 @@
 ---
 /** A logo struck as a medal, riding the third orbit of a star chart like a planet. */
+import Engraving from "../effects/Engraving.astro"
 import type { Logo } from "../../data/experience"
 
 type Props = Logo
-const { image, label, colour } = Astro.props
+const { image, shape, label, colour } = Astro.props
 ---
 
 <div class="medal" style={`color:${colour}`}>
@@ -12,7 +13,8 @@ const { image, label, colour } = Astro.props
         <circle r="51" stroke-width="6" stroke-dasharray="1 2.56"></circle>
         <circle r="45" stroke-width="0.8"></circle>
     </svg>
-    <img src={image.src} alt={label} width={image.width} height={image.height} loading="lazy" />
+    {image && <img src={image.src} alt={label} width={image.width} height={image.height} loading="lazy" />}
+    {shape && <div class="object" role="img" aria-label={label}><Engraving shape={shape} ink={colour} spacing={2.5} /></div>}
 </div>
 
 <style>
@@ -20,8 +22,8 @@ const { image, label, colour } = Astro.props
         position: absolute;
         top: calc(108 * var(--unit));
         left: calc(446 * var(--unit));
-        width: 112px;
-        height: 112px;
+        width: 128px;
+        height: 128px;
         border-radius: 50%;
         background: var(--paper);
         translate: -50% -50%;
@@ -43,7 +45,12 @@ const { image, label, colour } = Astro.props
         object-fit: contain;
     }
 
+    .object {
+        position: absolute;
+        inset: 13.5%;
+    }
+
     @media (max-width: 1199.98px) {
-        .medal { width: 76px; height: 76px; }
+        .medal { width: 88px; height: 88px; }
     }
 </style>

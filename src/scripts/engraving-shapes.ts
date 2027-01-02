@@ -658,6 +658,53 @@ float map(vec3 p) {
 }`,
         step: 0.65,
     },
+    microscope: {
+        pitch: 0.16,
+        yaw: -0.5,
+        sway: 0.3,
+        body: `
+float map(vec3 p) {
+    vec3 q = p - vec3(0.11, 0.39, 0.0);
+    q.xy *= rot(0.57);
+    float tube = cylinder(q, 0.19, 0.4, 0.02);
+    tube = min(tube, cylinder(q - vec3(0.0, 0.42, 0.0), 0.235, 0.05, 0.02));
+    tube = min(tube, cylinder(q - vec3(0.0, 0.62, 0.0), 0.14, 0.18, 0.02));
+    tube = min(tube, cylinder(q - vec3(0.0, 0.8, 0.0), 0.185, 0.06, 0.02));
+    tube = min(tube, cylinder(q + vec3(0.0, 0.43, 0.0), 0.235, 0.06, 0.02));
+    tube = min(tube, cylinder(q + vec3(0.0, 0.6, 0.0), 0.11, 0.14, 0.02));
+    vec2 c = p.xy - vec2(0.02, -0.2);
+    float arm = max(extrude(abs(length(c) - 0.72) - 0.1, p.z, 0.12, 0.03), 0.28 - c.x);
+    arm = min(arm, box(p - vec3(0.36, -0.9, 0.0), vec3(0.12, 0.12, 0.12), 0.03));
+    float stage = box(p - vec3(-0.14, -0.46, 0.0), vec3(0.54, 0.05, 0.36), 0.02);
+    float lamp = cylinder(p - vec3(-0.3, -0.84, 0.0), 0.17, 0.09, 0.03);
+    float knob = cylinder(vec3(p.x - 0.72, p.z, p.y + 0.12), 0.15, 0.25, 0.03);
+    float foot = box(p - vec3(0.02, -1.04, 0.0), vec3(0.68, 0.09, 0.42), 0.06);
+    return min(min(tube, arm), min(min(stage, lamp), min(knob, foot)));
+}`,
+        step: 0.85,
+    },
+    atom: {
+        sway: 0.12,
+        body: `
+float shell(vec3 p, float turn, float speed) {
+    p.xy *= rot(turn);
+    p.yz *= rot(0.36);
+    float a = time * speed + turn;
+    float d = length(vec2(length(p.xz) - 1.16, p.y)) - 0.05;
+    return min(d, length(p - vec3(cos(a), 0.0, sin(a)) * 1.16) - 0.13);
+}
+float map(vec3 p) {
+    vec3 n = p;
+    n.xz *= rot(time * 0.3);
+    n.xy *= rot(0.4);
+    vec3 q = abs(n) - 0.145;
+    float core = length(q) - 0.17;
+    core = min(core, length(n - vec3(0.0, 0.27, 0.0)) - 0.17);
+    core = min(core, length(n + vec3(0.0, 0.27, 0.0)) - 0.17);
+    return min(core, min(shell(p, 0.0, 0.9), min(shell(p, 1.0472, 0.7), shell(p, 2.0944, 0.8))));
+}`,
+        step: 0.8,
+    },
 } satisfies Record<string, ShapeSource>
 
 export type Shape = keyof typeof shapes
