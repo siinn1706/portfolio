@@ -4,8 +4,6 @@ import { Image } from "astro:assets"
 import SignalMesh from "../effects/SignalMesh.astro"
 import portrait from "../../assets/portrait.webp"
 
-const alt = "Nam standing in an exhibition space, looking to the left."
-const photo = { src: portrait, widths: [480, 720, 960], sizes: "(max-width: 1199.98px) 100vw, 60vw" }
 ---
 
 <section id="about" class="section">
@@ -13,8 +11,12 @@ const photo = { src: portrait, widths: [480, 720, 960], sizes: "(max-width: 1199
     <h2 class="heading" data-text-effect="word">Văn Nam is a <em>networks student</em><br />based in Ho Chi Minh City.</h2>
     <div class="media">
         <figure class="photo">
-            <Image {...photo} alt={alt} class="mono" />
-            <Image {...photo} alt="" class="color" />
+            <Image
+                src={portrait}
+                alt="Nam standing in an exhibition space, looking to the left."
+                widths={[480, 720, 960]}
+                sizes="(max-width: 1199.98px) 100vw, 60vw"
+            />
             <figcaption>
                 <p>Nguyễn Văn Nam</p>
                 <p>Computer Networks student · AIOps / MLOps</p>
@@ -60,13 +62,10 @@ const photo = { src: portrait, widths: [480, 720, 960], sizes: "(max-width: 1199
         width: 100%;
         height: 100%;
         object-fit: cover;
-        transition: transform 0.9s var(--in-out), opacity 0.9s var(--in-out);
+        transition: transform 0.9s var(--in-out);
     }
 
-    .mono { filter: grayscale(1) sepia(0.2); }
-    .color { opacity: 0; }
     .photo:hover img { transform: scale(1.03); }
-    .photo:hover .color { opacity: 1; }
 
     figcaption {
         position: absolute;
@@ -76,7 +75,8 @@ const photo = { src: portrait, widths: [480, 720, 960], sizes: "(max-width: 1199
         display: flex;
         flex-direction: column;
         gap: 2px;
-        padding: 16px 16px 16px 18px;
+        padding: 72px 16px 16px 18px;
+        background: linear-gradient(transparent, rgba(32, 38, 32, 0.72));
         color: var(--paper);
         text-shadow: 0 1px 10px rgba(32, 38, 32, 0.45);
         pointer-events: none;
