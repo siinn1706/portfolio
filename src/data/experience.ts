@@ -1,5 +1,6 @@
 import aws from "../assets/logos/aws.svg"
 import healthos from "../assets/logos/healthos.webp"
+import n3t from "../assets/logos/n3t.svg"
 import rootCause from "../assets/logos/root-cause.svg"
 import sevie from "../assets/logos/sevie.svg"
 import uit from "../assets/logos/uit.png"
@@ -93,10 +94,11 @@ export const milestones: Milestone[] = [
         footer: "Individual & team labs · 2026",
     },
     {
-        name: "Warehouse",
+        name: "N3T",
         period: "2025 – 2026",
         shape: "crates",
-        heading: "Warehouse Management System",
+        logo: { image: n3t, label: "N3T logo", colour: "#1b6fae" },
+        heading: "N3T: Warehouse Management System",
         eyebrow: "Full-stack developer",
         summary:
             "Cross-platform desktop inventory system built with React, Tauri, and FastAPI featuring transactional FIFO cost-of-goods reports, real-time WebSocket stock sync, and JWT, email OTP, and passkey authentication.",
