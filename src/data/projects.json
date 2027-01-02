@@ -161,17 +161,17 @@
   },
   {
     "slug": "warehouse",
-    "title": "Warehouse Management",
+    "title": "N3T",
     "kind": "Product",
     "year": "Oct 2025 – Mar 2026",
-    "tagline": "FIFO cost-of-goods integrity, multi-layer auth, and real-time stock updates.",
+    "tagline": "A warehouse management system with FIFO cost-of-goods integrity, multi-layer auth, and real-time stock updates.",
     "role": "Full-stack Developer",
     "team": "4 students",
     "stack": "React · Tauri · TypeScript · FastAPI · SQLite · WebSocket",
-    "seoDescription": "Full-stack inventory desktop app built with React, Tauri, FastAPI, and WebSocket featuring FIFO cost-of-goods reports, JWT, email OTP, and passkeys.",
+    "seoDescription": "N3T is a full-stack inventory desktop app built with React, Tauri, FastAPI, and WebSocket featuring FIFO cost-of-goods reports, JWT, email OTP, and passkeys.",
     "poster": {
       "image": "posters/warehouse.webp",
-      "alt": "Warehouse film poster"
+      "alt": "N3T film poster"
     },
     "repos": [
       {
@@ -180,7 +180,7 @@
       }
     ],
     "film": "/media/warehouse-film.mp4",
-    "overview": "A cross-platform desktop inventory system built with React, Tauri, and FastAPI for managing items, suppliers, and multiple warehouses. Includes FIFO cost-of-goods reporting, auditable stock vouchers, real-time WebSocket updates, and Excel/PDF exports.",
+    "overview": "N3T is a cross-platform desktop inventory system built with React, Tauri, and FastAPI for managing items, suppliers, and multiple warehouses. Includes FIFO cost-of-goods reporting, auditable stock vouchers, real-time WebSocket updates, and Excel/PDF exports.",
     "myPart": "Full-stack developer in a 4-person team, implementing FIFO cost-of-goods reports, real-time stock synchronization over WebSocket, and multi-layer authentication with JWT, email OTP, and passkeys.",
     "highlights": [
       {
@@ -200,32 +200,32 @@
     "gallery": [
       {
         "image": "gallery/warehouse/items.webp",
-        "alt": "Warehouse Management System product catalogue listing inventory items, suppliers, and stock levels across warehouses",
+        "alt": "N3T product catalogue listing inventory items, suppliers, and stock levels across warehouses",
         "caption": "Catalogue: items, suppliers and several warehouses."
       },
       {
         "image": "gallery/warehouse/stock-in.webp",
-        "alt": "Warehouse Management System stock-in voucher screen recording FIFO batch costs and audit trails",
+        "alt": "N3T stock-in voucher screen recording FIFO batch costs and audit trails",
         "caption": "Stock in: every movement is a voucher with an audit trail."
       },
       {
         "image": "gallery/warehouse/alerts.webp",
-        "alt": "Warehouse Management System inventory alert dashboard highlighting low-stock and overstock warnings",
+        "alt": "N3T inventory alert dashboard highlighting low-stock and overstock warnings",
         "caption": "Alerts: low and excess inventory thresholds."
       },
       {
         "image": "gallery/warehouse/tracking.webp",
-        "alt": "Warehouse Management System stock movement tracking view showing high-turnover items and activity logs",
+        "alt": "N3T stock movement tracking view showing high-turnover items and activity logs",
         "caption": "Tracking: high-movement items at a glance."
       },
       {
         "image": "gallery/warehouse/warehouses.webp",
-        "alt": "Warehouse Management System multi-warehouse directory comparing site capacity and stored items",
+        "alt": "N3T multi-warehouse directory comparing site capacity and stored items",
         "caption": "Warehouses: multi-site inventory overview."
       },
       {
         "image": "gallery/warehouse/suppliers.webp",
-        "alt": "Warehouse Management System supplier directory displaying vendor records and transaction balances",
+        "alt": "N3T supplier directory displaying vendor records and transaction balances",
         "caption": "Suppliers: contacts and balances."
       }
     ]
