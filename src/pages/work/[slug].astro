@@ -9,6 +9,7 @@ import Icon from "../../components/Icon.astro"
 import RollingArrowLink from "../../components/RollingArrowLink.astro"
 import Architecture from "../../components/work/Architecture.astro"
 import Gallery from "../../components/work/Gallery.astro"
+import Phones from "../../components/work/Phones.astro"
 import ProjectFilm, { FloatingNav } from "../../components/framer/ProjectMedia"
 import { architectures } from "../../data/diagrams"
 import { projects, type Project } from "../../data/projects"
@@ -117,6 +118,7 @@ const facts = [
                 </div>
             </div>
         </section>
+        {project.android && <Phones items={project.android} />}
         {project.gallery.length > 0 && <Gallery items={project.gallery} subtitle={project.gallerySubtitle} />}
         <nav class="pager" aria-label="More work">
             <div class="inner">
