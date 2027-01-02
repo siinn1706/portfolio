@@ -25,6 +25,8 @@ export const projects = data.map((project) => ({
     href: to(`/work/${project.slug}`),
     film: project.film && to(project.film as `/${string}`),
     poster: { ...project.poster, image: asset(project.poster.image) },
+    /** Screens of the phone app, for projects that have one. */
+    android: project.android?.map((item) => ({ ...item, image: asset(item.image) })),
     gallery: project.gallery.map((item) => ({ ...item, image: asset(item.image) })),
 }))
 

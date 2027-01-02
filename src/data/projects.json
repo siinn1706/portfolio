@@ -75,6 +75,38 @@
         "detail": "50 bilingual web routes and 91 backend test files paired with a native Android client built in Kotlin and Jetpack Compose."
       }
     ],
+    "android": [
+      {
+        "image": "gallery/healthos/android/home.webp",
+        "alt": "HealthOS Android home screen with a vital score of 84, steps, calories, heart rate, water and the next medicine dose",
+        "caption": "Home: a vital score, live steps and the next dose."
+      },
+      {
+        "image": "gallery/healthos/android/meal.webp",
+        "alt": "HealthOS Android meal result naming a photographed bowl of pho with its calories and portion sizes",
+        "caption": "Meals: snap the bowl, pick the portion."
+      },
+      {
+        "image": "gallery/healthos/android/medicine.webp",
+        "alt": "HealthOS Android medicine form filled in from a scanned paracetamol label",
+        "caption": "Medicine: the label is read on the phone, offline."
+      },
+      {
+        "image": "gallery/healthos/android/pulse.webp",
+        "alt": "HealthOS Android heart rate screen asking for a fingertip on the rear camera",
+        "caption": "Heart rate: measured with the rear camera and flash."
+      },
+      {
+        "image": "gallery/healthos/android/breathing.webp",
+        "alt": "HealthOS Android guided breathing sheet counting down a held breath",
+        "caption": "Breathing: a paced minute you can feel through haptics."
+      },
+      {
+        "image": "gallery/healthos/android/safety.webp",
+        "alt": "HealthOS Android safety screen with a manual SOS button and fall detection switches",
+        "caption": "Safety: fall detection, and SOS by SMS and email."
+      }
+    ],
     "gallerySubtitle": "Walkthrough screens · deployed for UIT student testers",
     "gallery": [
       {
