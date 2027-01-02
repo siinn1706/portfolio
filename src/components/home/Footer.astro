@@ -77,9 +77,19 @@ import { to } from "../../lib/paths"
         opacity: 0.7;
     }
 
+    /* The moon comes out of the shade below the clouds instead of being cut off at the edge. */
+    footer::after {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto;
+        height: 92px;
+        background: linear-gradient(var(--ink) 8%, transparent);
+        pointer-events: none;
+    }
+
     .moon {
         position: absolute;
-        top: 24px;
+        top: 64px;
         left: 52%;
         width: 400px;
         height: 400px;
@@ -312,15 +322,15 @@ import { to } from "../../lib/paths"
     @media (max-width: 1199.98px) {
         footer {
             gap: 28px;
-            padding: 48px 20px 12px;
+            padding: 176px 20px 12px;
         }
 
         .moon {
-            top: -56px;
-            right: -64px;
+            top: 20px;
+            right: 4px;
             left: auto;
-            width: 210px;
-            height: 210px;
+            width: 184px;
+            height: 184px;
         }
 
         .etched { height: 220px; }
